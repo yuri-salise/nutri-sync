@@ -8,7 +8,7 @@ from app.db.models import NutritionLog, RunActivity, User, WorkoutSession
 
 
 async def calculate_daily_activity_synced_summary(
-    db: AsyncSession, user: User, target_date: datetime = None
+    db: AsyncSession, user: User, tz_offset_min: int = 0
 ) -> Dict[str, Any]:
     """
     Computes dynamic activity-synced macronutrient targets based on:
@@ -16,13 +16,13 @@ async def calculate_daily_activity_synced_summary(
     2. Strength workout calories burned for the day
     3. GPS run calories burned for the day
     4. Nutrition logs consumed for the day
-    """
-    if target_date is None:
-        target_date = datetime.now(timezone.utc)
 
-    start_of_day = datetime(
-        target_date.year, target_date.month, target_date.day, 0, 0, 0, tzinfo=timezone.utc
-    )
+    The day runs midnight to midnight for the user: `tz_offset_min` is the browser's
+    `Date.getTimezoneOffset()` (UTC minus local, so -480 in the Philippines).
+    """
+    offset = timedelta(minutes=tz_offset_min)
+    local_now = datetime.now(timezone.utc) - offset
+    start_of_day = local_now.replace(hour=0, minute=0, second=0, microsecond=0) + offset
     end_of_day = start_of_day + timedelta(days=1)
 
     # 1. Sum Workout Session calories burned today
@@ -93,7 +93,7 @@ async def calculate_daily_activity_synced_summary(
     remaining_fat = round(dynamic_fat_goal - float(consumed_fat), 1)
 
     return {
-        "date": start_of_day.isoformat(),
+        "date": (start_of_day - offset).isoformat(),
         "user_weight_kg": user.weight_kg,
         "base_goals": {
             "calories": user.base_kcal_goal,

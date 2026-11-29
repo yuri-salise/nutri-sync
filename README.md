@@ -18,6 +18,7 @@
 
 **Live:** [nutrisync-one.vercel.app](https://nutrisync-one.vercel.app) &nbsp;•&nbsp;
 [📖 System Manual (D1)](docs/01-system-documentation/README.md) &nbsp;•&nbsp;
+[🧭 Project Guide](docs/PROJECT_GUIDE.md) &nbsp;•&nbsp;
 [👤 User Manual (D2)](docs/02-user-manual/README.md) &nbsp;•&nbsp;
 [🔬 Research Paper (D4)](docs/04-paper/README.md)
 
@@ -204,7 +205,9 @@ nutri-sync/
 │   ├── 01-system-documentation/      # D1 technical chapters (draft)
 │   ├── 02-user-manual/               # D2 draft with screenshots
 │   ├── 03-api/                       # D3: openapi.yaml (generated)
-│   ├── 04-paper/                     # D4 draft (paper.md)
+│   ├── 04-paper/                     # D4: IEEE paper (Word, PDF, source text)
+│   ├── 05-presentation/              # Slides and presentation script
+│   ├── PROJECT_GUIDE.md              # The whole project explained in plain language
 │   ├── diagrams/                     # Mermaid diagram sources
 │   └── evaluation/                   # Scanner results and weighed-meal procedure
 ├── e2e/                              # Playwright end-to-end tests

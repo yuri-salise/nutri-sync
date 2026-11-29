@@ -6,7 +6,7 @@
 
 | Method | Path | Summary | Responses | Auth header |
 | :--- | :--- | :--- | :--- | :---: |
-| GET | `/api/v1/activity-synced-summary` | Compute dynamic calorie and macronutrient targets synchronized with daily physical activity | 200 | yes |
+| GET | `/api/v1/activity-synced-summary` | Compute dynamic calorie and macronutrient targets synchronized with daily physical activity | 200, 422 | yes |
 
 ## Authentication
 

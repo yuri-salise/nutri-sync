@@ -70,3 +70,33 @@ async def test_activity_synced_summary(client: AsyncClient, seed_test_users, ath
     assert "dynamic_targets" in data
     assert "consumed" in data
     assert "remaining" in data
+
+
+@pytest.mark.asyncio
+async def test_activity_summary_day_follows_the_users_timezone(
+    client: AsyncClient, seed_test_users, athlete_token, db_session
+):
+    from datetime import datetime, timedelta, timezone
+
+    from app.db.models import NutritionLog
+
+    # A meal logged one minute after the user's local midnight counts as today; one minute
+    # before it does not, whatever the UTC date is.
+    offset = -480  # Philippines (UTC+8)
+    local_now = datetime.now(timezone.utc) - timedelta(minutes=offset)
+    midnight_utc = local_now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(minutes=offset)
+    for minutes, kcal in ((1, 100.0), (-1, 900.0)):
+        db_session.add(
+            NutritionLog(
+                user_id=1, meal_name="m", total_kcal=kcal, protein_g=0, carbs_g=0, fat_g=0,
+                logged_at=midnight_utc + timedelta(minutes=minutes),
+            )
+        )
+    await db_session.commit()
+
+    resp = await client.get(
+        f"/api/v1/activity-synced-summary?tz_offset_min={offset}",
+        headers={"Authorization": f"Bearer {athlete_token}"},
+    )
+    assert resp.json()["consumed"]["calories"] == 100.0
+    assert resp.json()["date"].startswith(local_now.date().isoformat())

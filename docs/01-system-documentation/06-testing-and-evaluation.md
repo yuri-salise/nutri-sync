@@ -6,7 +6,7 @@ All numbers below were produced by commands in this repository between 2026-11-1
 
 | Level | Tool | What it covers | Result |
 | :--- | :--- | :--- | :--- |
-| Backend unit and API | pytest, pytest-asyncio, httpx | Auth, workouts, routines, exercises, activities, nutrition logs, scanner, community, health, data isolation, meal photo, SQLite dev sync, meal matcher (12 files, on in-memory SQLite) | **50 tests pass** |
+| Backend unit and API | pytest, pytest-asyncio, httpx | Auth, workouts, routines, exercises, activities, nutrition logs, scanner, community, health, data isolation, meal photo, SQLite dev sync, meal matcher (12 files, on in-memory SQLite) | **51 tests pass** |
 | Backend coverage | pytest-cov | Line coverage of `backend/app` | **79%** (CI fails below 60%) |
 | Frontend component | Vitest, Testing Library | Login, activity detail, dialogs, GPS maths, run tracker, workout state, activity helpers | **32 tests pass** (8 files) |
 | End-to-end | Playwright (Chromium) | Login errors and redirects, roles, scan a meal, open an activity, 360 px layout on 7 pages | **16 tests pass** against the full Docker Compose stack |

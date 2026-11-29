@@ -42,7 +42,7 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| Q1 | API tests for each endpoint (success and a failure), coverage ≥ 60% | Partly | 50 backend tests, **79% line coverage** (CI fails below 60%). Some modules are lightly covered (workout sessions 46%, nutrition logs 46%), so not every endpoint has a failure-case test yet. |
+| Q1 | API tests for each endpoint (success and a failure), coverage ≥ 60% | Partly | 51 backend tests, **79% line coverage** (CI fails below 60%). Some modules are lightly covered (workout sessions 46%, nutrition logs 46%), so not every endpoint has a failure-case test yet. |
 | Q2 | Frontend test for login and one main workflow | Met | Vitest `Login.test.tsx`; Playwright login and scan workflow. |
 | Q3 | Linting in CI | Met | `ruff` (backend) and ESLint (frontend) in `.github/workflows/ci-cd.yml`. |
 | Q4 | OWASP protections, CORS, login rate limit | Partly | ORM with bound parameters; React escapes output; CORS limited to `FRONTEND_ORIGIN`; per-user filtering in each endpoint; login limit 5/min per email (tested). The limit is stored in the `login_attempts` table, so every function instance shares it, and Supabase's public Data API roles have no access to any table. **Limits:** the rate limit is per email, not per IP. Row-level security policies exist in migrations 002 and 003 but **do not filter the app's own queries**: it connects as a role that bypasses them (checked on the live database). Until pull request 14, `GET /run-activities/{id}` returned other users' private activities; that is fixed and tested. No formal OWASP review was done. |

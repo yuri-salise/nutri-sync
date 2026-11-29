@@ -1148,14 +1148,32 @@ paths:
       summary: Compute dynamic calorie and macronutrient targets synchronized with
         daily physical activity
       operationId: get_activity_synced_summary_api_v1_activity_synced_summary_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: tz_offset_min
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 840
+          minimum: -840
+          description: 'Browser Date.getTimezoneOffset(): UTC minus local, in minutes'
+          default: 0
+          title: Tz Offset Min
+        description: 'Browser Date.getTimezoneOffset(): UTC minus local, in minutes'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
-      security:
-      - OAuth2PasswordBearer: []
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/community-feed:
     get:
       tags:
