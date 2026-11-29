@@ -73,7 +73,7 @@ Example: **"chicken adobo with 1 cup rice and a boiled egg"**. Code: [`meal_pars
 | 6. Calculate | per-100 g values × grams ÷ 100, then add up | 505 kcal in total |
 | 7. Log and confirm | Save the scan for audit; the user checks before saving the meal | |
 
-Small corrections in the score:
+Small corrections to the word-match part:
 
 - **+0.10** when the first part of the food's name is fully covered ("Apples, raw" beats "Strudel, apple").
 - **× 0.85** for a form you did not ask for (powder, juice, peel), and for a dry or raw staple.
