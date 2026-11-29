@@ -7,10 +7,10 @@
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS 3, React Router 6, Leaflet (maps), lucide-react, Plus Jakarta Sans (self-hosted) | Single-page app with fast builds; Leaflet and OpenStreetMap give free maps for GPS tracking. |
 | Backend | Python 3.10, FastAPI, Pydantic v2, Uvicorn | Typed request and response models, automatic OpenAPI at `/api/docs`, async I/O. |
 | Data access | SQLAlchemy 2 (async) with asyncpg; Alembic migrations | Parameterized queries by default; schema is versioned in the repository. |
-| Database | PostgreSQL 17 with the pgvector image | Relational integrity; the vector column stores one embedding per food. SQLite is used only for tests and quick local runs. |
+| Database | PostgreSQL 17 with pgvector (Supabase in production) | Relational integrity; the vector column stores one embedding per food. SQLite is used only for tests and quick local runs. |
 | Security | bcrypt, python-jose (JWT HS256) | Standard password hashing and signed tokens. |
-| Proxy | Caddy 2 | One small config file for `/api/*` routing and security headers. |
-| Hosting | Docker Compose, GitHub Actions self-hosted runner, Tailscale Funnel | Free public HTTPS on a machine the team owns; no paid cloud. |
+| Routing | Vercel services (`vercel.json`); Caddy 2 when self-hosted | `/api/*` goes to the API, everything else to the frontend. |
+| Hosting | Vercel and Supabase (Singapore); Docker Compose and Tailscale Funnel as the self-hosted option | Public HTTPS that does not depend on one PC. |
 | Tests | pytest, pytest-asyncio, pytest-cov; Vitest and Testing Library; Playwright | One tool per level (API, component, browser). |
 | Lint | ruff (backend), ESLint (frontend) | Run in CI on every pull request. |
 
@@ -23,11 +23,11 @@ backend/app/db/         models, session, SQLite dev sync
 backend/app/schemas/    Pydantic request and response models
 backend/app/services/   meal_parser (matcher), rag_service, embedding_service, activity calories, social, routes
 backend/app/scripts/    seed_nutrition, seed_demo_data, convert_usda_sr_legacy, evaluate_scanner, export_docs, data/
-backend/alembic/        migrations 001 to 005
+backend/alembic/        migrations 001 to 006
 backend/tests/          API and unit tests
 frontend/src/           pages, components, services/api.ts, utils, tests
 e2e/                    Playwright browser tests
-deploy/                 Caddyfile, backup.sh, restore.sh
+deploy/                 Vercel + Supabase guide, harden.sql, Caddyfile, backup.sh, restore.sh
 docs/                   D1 to D4, diagrams, evaluation
 ```
 
@@ -45,7 +45,7 @@ docs/                   D1 to D4, diagrams, evaluation
 
 All numbers come from the food tables. The embedding is a fallback-friendly helper, not the source of any value.
 
-Speed: instead of scoring all 7,894 foods, the matcher builds a word index once and scores only foods that share a word with the item; embedding similarities are computed in one batch. A food with no shared word can score at most 0.2, below every confidence cut-off, so results are identical (checked on 60 meals). Matching takes about 20 ms per scan on the live site once warm.
+Speed: instead of scoring all 7,894 foods, the matcher builds a word index once and scores only foods that share a word with the item; embedding similarities are computed in one batch. A food with no shared word can score at most 0.2, below every confidence cut-off, so results are identical (checked on 60 meals). In five logged production scans on Vercel, a cold instance took 2.0 to 3.1 s (it builds the index first) and a warm one 30 to 249 ms.
 
 ## 5.4 Data sources and licenses
 
@@ -63,6 +63,6 @@ Speed: instead of scoring all 7,894 foods, the matcher builds a word index once 
 
 ## 5.6 Git workflow (what was actually done)
 
-- Feature, fix and docs work was done on branches (`feature/...`, `fix/...`, `docs/...`) and merged by pull request (#6, #7, #8). CI ran on those pull requests.
-- Later scanner work was pushed **directly to `main`** by the author. The guidelines require a branch ruleset (pull request and passing checks); **it is not configured yet** (see requirement DP5).
+- Feature, fix and docs work was done on branches (`feature/...`, `fix/...`, `docs/...`) and merged by pull request (#6 to #14). CI ran on those pull requests.
+- Some scanner work was pushed **directly to `main`** by the author. The guidelines require a branch ruleset (pull request and passing checks); **it is not configured yet** (see requirement DP5).
 - The author is the only developer; the guidelines ask for review by another member.

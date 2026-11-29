@@ -38,7 +38,7 @@ async function shot(page, name, { full = true } = {}) {
   console.log('saved', name);
 }
 
-// Signed-out screens
+// Signed-out screens (light theme: Playwright's default colour scheme)
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
@@ -108,6 +108,16 @@ async function shot(page, name, { full = true } = {}) {
   await signIn(page, athlete);
   await page.goto(base + '/scanner');
   await shot(page, '11-scanner-phone', { full: false });
+  await ctx.close();
+}
+
+// Dark theme on a phone (follows the device setting)
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, colorScheme: 'dark' });
+  const page = await ctx.newPage();
+  await signIn(page, athlete);
+  await page.waitForTimeout(700);
+  await shot(page, '13-dashboard-dark-phone', { full: false });
   await ctx.close();
 }
 

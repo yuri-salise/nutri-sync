@@ -11,13 +11,18 @@ erDiagram
     users ||--o{ run_activities : "user_id"
     users ||--o{ workout_routines : "user_id"
     users ||--o{ workout_sessions : "user_id"
-    rag_scan_logs ||--o{ nutrition_logs : "rag_scan_id"
     users ||--o{ nutrition_logs : "user_id"
+    rag_scan_logs ||--o{ nutrition_logs : "rag_scan_id"
     workout_routines ||--o{ workout_routine_exercises : "routine_id"
     exercises ||--o{ workout_routine_exercises : "exercise_id"
-    users ||--o{ workout_sets : "verified_by_id"
     workout_sessions ||--o{ workout_sets : "session_id"
     exercises ||--o{ workout_sets : "exercise_id"
+    users ||--o{ workout_sets : "verified_by_id"
+    login_attempts {
+        INTEGER id PK
+        VARCHAR email
+        DATETIME attempted_at
+    }
     nutrition_knowledge_items {
         INTEGER id PK
         VARCHAR food_name

@@ -15,9 +15,9 @@ Meal results are **estimates made by a computer** from food tables. Check them b
 
 ## 2. Getting started
 
-**Address:** the public HTTPS address given in the project README. It works in current Chrome, Edge, Firefox and Safari, on a phone or a computer. The site is available only while the host computer is running.
+**Address:** https://nutrisync-one.vercel.app. It works in current Chrome, Edge, Firefox and Safari, on a phone or a computer.
 
-**Create an account.** On the sign-in page, tap **Create athlete account**, enter your name, email, a password of at least 8 characters (twice), your weight and daily calorie goal, then press **Complete Profile & Launch**. New accounts are always athletes, even though the form shows an "Account Role" menu.
+**Create an account.** On the sign-in page, tap **Create athlete account**, enter your name, email, a password of at least 8 characters (twice), your weight and daily calorie goal, then press **Complete Profile & Launch**. New accounts are always athletes.
 
 ![Register](images/02-register.png)
 
@@ -48,12 +48,14 @@ The first page after signing in shows your calorie and macro targets for today, 
 
 ![Dashboard](images/03-dashboard.png)
 
+![Dashboard in dark mode on a phone](images/13-dashboard-dark-phone.png)
+
 ### 3.2 Log a workout
 
 1. Open **Workouts**.
 2. Pick an exercise, or start from a saved routine.
 3. Add sets with weight and repetitions; the page shows what you lifted last time.
-4. Finish the workout. The heaviest set for an exercise in that workout is marked as a **personal record**.
+4. Finish the workout. A set heavier than any you have logged before for that exercise is marked as a **personal record**.
 
 ![Workouts](images/04-workouts.png)
 
@@ -80,7 +82,7 @@ Energy is estimated from distance, time and body weight. Heart rate is not used.
 
 ![Meal scanner result](images/07-meal-scanner-result.png)
 
-**Photo (when the host has enabled it).** Press **Take or upload a photo**, add an optional note, and press **Analyze meal**. A vision model names the foods and guesses the amounts; the page then shows the same editable list. When the analysis finishes, a green message at the top of the results says "Photo analyzed" and how many foods were found. Photo amounts are rough guesses, so check the grams. If the host has not set it up, you will see "Photo analysis is not configured on this server" and can type your meal instead.
+**Photo (when the server has a vision key).** Press **Take or upload a photo**, add an optional note, and press **Analyze meal**. A vision model names the foods and guesses the amounts; the page then shows the same editable list. When the analysis finishes, a green message at the top of the results says "Photo analyzed" and how many foods were found. Photo amounts are rough guesses, so check the grams. If the host has not set it up, you will see "Photo analysis is not configured on this server" and can type your meal instead.
 
 **Photo and note together.** What you type counts more than what the photo shows:
 
@@ -95,7 +97,7 @@ Tips: write amounts like `1 cup`, `200g`, `3 oz` or `2 slices`. If you give no a
 
 ### 3.5 Food log
 
-**Daily Food Log** lists the meals you saved with your totals. You can add a meal by hand (title, calories, protein, carbs, fat) and delete meals you no longer want.
+**Daily Food Log** lists the meals you saved. The totals at the top are for today only. You can add a meal by hand (title, calories, protein, carbs, fat) and delete meals you no longer want.
 
 ![Food log](images/08-nutrition-log.png)
 
@@ -109,9 +111,9 @@ The feed shows public workouts, activities and posts, newest first. Filter by ty
 
 Sign in with a coach account. A **Coach Dashboard** item appears in the menu. It has these tabs:
 
-1. **Exercise library:** search and manage the built-in exercises everyone can use.
+1. **Exercise Library:** search and manage the built-in exercises everyone can use.
 2. **AI Scan History:** every meal estimate with its input, score, time taken and whether the fallback was used.
-3. **Food database:** search the Philippine (FNRI) and USDA foods the scanner uses.
+3. **Food Database:** search the Philippine (FNRI) and USDA foods the scanner uses.
 4. **Capstone Credits:** the project's academic details and credits.
 
 Coaches can also delete any post in the Community feed for moderation.
@@ -125,7 +127,7 @@ Coaches can also delete any post in the Community feed for moderation.
 | Problem | What to do |
 | :--- | :--- |
 | "Too many login attempts" | Wait one minute and try again. |
-| The site does not open | The host computer may be off. Try again later or contact support. |
+| The site does not open | Check your connection and try again. If it still fails, contact support. |
 | A food was not found by the scanner | Try a simpler name ("rice", "fried egg"), or add it by hand in the Daily Food Log. |
 | The calories look wrong | Check the grams. The scanner assumes one serving when you give no amount. |
 | Location does not work | Allow location for the site in the browser; GPS needs HTTPS. |

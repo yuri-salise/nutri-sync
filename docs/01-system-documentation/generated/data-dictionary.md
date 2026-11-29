@@ -2,6 +2,14 @@
 
 # Data dictionary
 
+## login_attempts
+
+| Column | Type | Null | Key | Default | Constraints |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| `id` | INTEGER | no | PK |  |  |
+| `email` | VARCHAR(255) | no |  |  | INDEX |
+| `attempted_at` | DATETIME | no |  | utcnow | INDEX |
+
 ## nutrition_knowledge_items
 
 | Column | Type | Null | Key | Default | Constraints |

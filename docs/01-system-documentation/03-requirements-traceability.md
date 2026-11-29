@@ -2,7 +2,7 @@
 
 Every technical requirement from the ITSD 85 guidelines (section 3), with its status and where the evidence is. "Met" means a test or a running check shows it. "Partly" and "Not met" are stated plainly.
 
-Status date: 2026-11-18. Live address: the public HTTPS URL in the main README.
+Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 
 ## Client application (F)
 
@@ -13,14 +13,14 @@ Status date: 2026-11-18. Live address: the public HTTPS URL in the main README.
 | F3 | Client-side validation, server errors shown | Partly | Required/typed fields and a confirm-password check on registration; server errors appear in alert regions on login, register, scanner, activities and feed. Not every form has custom validation messages. |
 | F4 | Works at 360 px and on desktop | Met | Playwright test `layout.spec.ts` checks login and six signed-in pages at 360 px for sideways scrolling. It found and fixed one overflow on the community page. |
 | F5 | Role-based UI | Met | Coach menu hidden for athletes and the coach URL redirects (`auth.spec.ts`); server enforces roles (B4). |
-| F6 | Basic accessibility | Partly | Labels are now linked to fields on login, register and the manual meal form; errors use `role="alert"`; test `Login.test.tsx`. **Not audited:** keyboard navigation on every page, colour contrast ratios. |
+| F6 | Basic accessibility | Partly | Labels are now linked to fields on login, register and the manual meal form; errors use `role="alert"`; test `Login.test.tsx`. Text colour tokens were computed at 4.5:1 or better on the page background in both themes. **Not audited:** keyboard navigation on every page, contrast of every rendered combination. |
 
 ## Backend REST API (B)
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
 | B1 | RESTful API | Met | 43 operations under `/api/v1`, listed in [generated/endpoints.md](generated/endpoints.md). |
-| B2 | Full CRUD on at least 2 resources, 4 related entities | Met | CRUD: workout sessions, workout routines, exercises, activities, nutrition logs, posts. 13 tables. |
+| B2 | Full CRUD on at least 2 resources, 4 related entities | Met | CRUD: workout sessions, workout routines, exercises, activities, nutrition logs, posts. 14 tables. |
 | B3 | Hashed passwords and tokens | Met | bcrypt (`app/core/security.py`), JWT HS256, 60-minute access token. |
 | B4 | Roles enforced on the server | Met | Roles `athlete` and `admin`, checked in each endpoint; tests `test_exercises.py`, `test_community.py`, `test_workouts.py`, `test_auth.py::test_register_cannot_self_assign_admin`. |
 | B5 | Server validation, consistent errors | Met | Pydantic schemas; one JSON error shape `{"error": {"code", "message"}}` from the global handlers in `app/main.py`. |
@@ -34,30 +34,30 @@ Status date: 2026-11-18. Live address: the public HTTPS URL in the main README.
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
 | D1 | Relational DB with keys and constraints | Met | PostgreSQL 17; primary and foreign keys, unique and check constraints; [data dictionary](generated/data-dictionary.md). |
-| D2 | Migrations and seed script | Met | Alembic `001` to `005`; `seed_nutrition.py` (foods) and `seed_demo_data.py` (demo accounts, sample data). A fresh database was migrated from scratch on 2026-11-18. |
-| D3 | Credentials from environment | Met | `compose.yaml` reads `DB_*` from `.env`; the deploy copies a secrets file kept only on the server. |
+| D2 | Migrations and seed script | Met | Alembic `001` to `006`; `seed_nutrition.py` (foods) and `seed_demo_data.py` (demo accounts, sample data). A fresh database was migrated from scratch on 2026-11-18. |
+| D3 | Credentials from environment | Met | `compose.yaml` reads `DB_*` from `.env`; Vercel holds its values as sensitive environment variables; a self-hosted deploy copies a secrets file kept only on the server. |
 | D4 | Documented and tested backup and restore | Met | `deploy/backup.sh`, `deploy/restore.sh`; restore test recorded in [chapter 7](07-deployment-and-operations.md#restore-test-record). |
 
 ## Quality and security (Q)
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| Q1 | API tests for each endpoint (success and a failure), coverage ≥ 60% | Partly | 45 backend tests, **78% line coverage** (CI fails below 60%). Some modules are lightly covered (workout sessions 46%, nutrition logs 46%), so not every endpoint has a failure-case test yet. |
+| Q1 | API tests for each endpoint (success and a failure), coverage ≥ 60% | Partly | 50 backend tests, **79% line coverage** (CI fails below 60%). Some modules are lightly covered (workout sessions 46%, nutrition logs 46%), so not every endpoint has a failure-case test yet. |
 | Q2 | Frontend test for login and one main workflow | Met | Vitest `Login.test.tsx`; Playwright login and scan workflow. |
 | Q3 | Linting in CI | Met | `ruff` (backend) and ESLint (frontend) in `.github/workflows/ci-cd.yml`. |
-| Q4 | OWASP protections, CORS, login rate limit | Partly | ORM with bound parameters; React escapes output; CORS limited to `FRONTEND_ORIGIN`; per-user filtering in each endpoint; login limit 5/min per email (tested). **Limits:** the rate limit is held in memory, per process, per email; it resets on restart and is not per IP. Row-level security policies exist in migration 002 but are **not effective in production**: the app connects as the database's own superuser, which bypasses them (checked on the live database), and only the community endpoints set the context they need. No formal OWASP review was done. |
+| Q4 | OWASP protections, CORS, login rate limit | Partly | ORM with bound parameters; React escapes output; CORS limited to `FRONTEND_ORIGIN`; per-user filtering in each endpoint; login limit 5/min per email (tested). The limit is stored in the `login_attempts` table, so every function instance shares it, and Supabase's public Data API roles have no access to any table. **Limits:** the rate limit is per email, not per IP. Row-level security policies exist in migration 002 but **do not filter the app's own queries**: it connects as a role that bypasses them (checked on the live database). Until pull request 14, `GET /run-activities/{id}` returned other users' private activities; that is fixed and tested. No formal OWASP review was done. |
 | Q5 | No secrets, `.env.example` complete | Met | `.env` is ignored by git; `.env.example` lists every variable with dummy values; GitGuardian check passes. |
 
 ## Deployment (DP)
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| DP1 | Docker containers, one `docker compose up -d` | Met | `compose.yaml`: db, api, web, proxy. |
-| DP2 | Reverse proxy | Met | Caddy (`deploy/Caddyfile`): `/api/*` to the API, everything else to the web container. |
-| DP3 | Public HTTPS URL during evaluation | Met, with a condition | Tailscale Funnel gives public HTTPS. **The site is only reachable while the host PC, WSL and Docker are running.** |
-| DP4 | CI on every PR, deploy on merge with a health check | Met | Workflow runs lint and tests on pull requests; push to `main` deploys and checks that `/api/health` shows the new commit ID. |
-| DP5 | Branch ruleset on main | **Not met** | No ruleset is configured, and recent work was pushed directly to `main`. Must be enabled in GitHub settings before submission. |
-| DP6 | Data persists across redeploys | Met | Named volume `db-data`; the demo accounts survived several redeploys. |
+| DP1 | Docker containers, one `docker compose up -d` | Met | `compose.yaml`: db, api, web, proxy. This is the self-hosted path; CI starts it for the end-to-end tests. |
+| DP2 | Reverse proxy | Met | Production: Vercel routing (`vercel.json`). Self-hosted: Caddy (`deploy/Caddyfile`). Both send `/api/*` to the API and everything else to the frontend. |
+| DP3 | Public HTTPS URL during evaluation | Met | https://nutrisync-one.vercel.app (Vercel and Supabase). It does not depend on the author's PC. |
+| DP4 | CI on every PR, deploy on merge with a health check | Partly | The workflow runs lint and tests on pull requests, and Vercel deploys each push to `main`. **The automatic health check after a deploy exists only in the optional self-hosted job**, and `/api/health` on Vercel reports the default version, not the commit ID. |
+| DP5 | Branch ruleset on main | **Not met** | No ruleset is configured; some earlier work was pushed directly to `main`. Must be enabled in GitHub settings before submission. |
+| DP6 | Data persists across redeploys | Met | Production data lives in Supabase, outside the deployment. Self-hosted: named volume `db-data`. |
 
 ## Technology integration (T)
 
@@ -65,7 +65,7 @@ Status date: 2026-11-18. Live address: the public HTTPS URL in the main README.
 | :--- | :--- | :--- | :--- |
 | T1 | Enabling technology essential to the main workflow | Met | Retrieval-augmented meal scanner (retrieval over FNRI and USDA food tables) and GPS tracking. |
 | T2 | Accessed only through the REST API | Met | `POST /api/v1/rag-nutrition-scans`; the browser holds no model or keys. |
-| T3 | Runs at no cost; clear behaviour when unavailable | Met | Runs on the server CPU with no paid service and no API key. If the neural embedding model is missing, the matcher uses a deterministic hash embedding and sets `used_fallback`. Photo analysis (Gemini first, Groq second, keys kept only on the server) returns `503 Photo analysis is not configured on this server` when no key is set; no key has been added to the deployed server, so it is currently off. |
+| T3 | Runs at no cost; clear behaviour when unavailable | Met | Text scanning runs on the server CPU with no paid service and no API key. If the neural embedding model is missing, the matcher uses a deterministic hash embedding and sets `used_fallback`. Photo analysis (Gemini first, Groq second, keys kept only on the server) returns `503 Photo analysis is not configured on this server` when no key is set. Keys are set in production; photo analysis has not been evaluated. |
 | T4 | Each use recorded | Met | `rag_scan_logs`: user, input, retrieved IDs, top score, predicted macros, model version, latency, fallback flag, timestamp. Coach audit page and `GET /rag-nutrition-scans`. |
 | T5 | Evaluated with a stated metric and test set | Met, with limits | Three sets of 28, 32 and 33 meals; see [chapter 6](06-testing-and-evaluation.md). Reference values come from the same tables, and no meals were weighed. |
 | T6 | Responsible use | Met | Results are labelled machine-generated; `requires_human_confirmation`; the user confirms before saving. Data sources and licenses are credited in the README. |
