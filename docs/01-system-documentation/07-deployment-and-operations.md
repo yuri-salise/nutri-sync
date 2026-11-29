@@ -28,7 +28,7 @@ The self-hosted site is only reachable while that PC, WSL, Docker Desktop and Ta
 
 ```mermaid
 flowchart LR
-    PR["Pull request or push"] --> B["backend: ruff + pytest (PostgreSQL service) + coverage >= 60%"]
+    PR["Pull request or push"] --> B["backend: ruff + pytest (in-memory SQLite) + coverage >= 60%"]
     PR --> F["frontend: ESLint + Vitest + production build"]
     PR --> E["e2e: Docker Compose stack + Playwright (not a deploy gate)"]
     B --> D

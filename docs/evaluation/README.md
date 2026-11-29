@@ -31,7 +31,7 @@ No System Usability Scale, ISO/IEC 25010 or RAG-versus-no-RAG benchmark data exi
 
 ## Measuring real accuracy with weighed meals
 
-The two scanner sets use expected portions that were written, not measured. To measure accuracy against real meals:
+The three scanner sets use expected portions that were written, not measured. To measure accuracy against real meals:
 
 1. Cook or plate a meal and weigh each food on a kitchen scale (grams, as eaten).
 2. Write what you would type into the scanner as `meal`, e.g. `chicken adobo with 1 cup rice and an egg`.

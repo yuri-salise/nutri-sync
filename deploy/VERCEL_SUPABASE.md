@@ -60,5 +60,5 @@ Data API is not used and is locked down by `deploy/supabase/harden.sql`.
 - New migrations: run `alembic upgrade head` against the session pooler, then run
   `harden.sql` again.
 - Row-level security: the backend connects as `postgres`, which owns the tables, so the RLS
-  policies from migration 002 do not filter its queries (same as the Docker setup, where the
+  policies from migrations 002 and 003 do not filter its queries (same as the Docker setup, where the
   app user also owns the tables). Access control is enforced in the API code.

@@ -10,7 +10,7 @@ paths:
       tags:
       - Health
       summary: Health Check
-      description: Returns service status, git commit ID, and database connectivity.
+      description: Returns service status, APP_VERSION, and database connectivity.
       operationId: health_check_api_health_get
       responses:
         '200':

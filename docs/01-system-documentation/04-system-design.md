@@ -33,7 +33,7 @@ The browser talks only to the REST API; it never reaches the database and never 
 
 ## 4.3 API design summary
 
-- Base path `/api/v1`; JSON only; resources are plural nouns; standard methods and status codes (201 for create, 204 for delete, 401, 403, 404, 409, 422, 429).
+- Base path `/api/v1`; JSON only; resources are plural nouns; standard methods and status codes (201 for create, 204 for delete, 400 for invalid input, 401, 403, 404, 409, 422, 429, 503).
 - Lists return `{ "data": [...], "meta": { "page", "limit", "total", "total_pages" } }`.
 - Errors always use `{ "error": { "code", "message", "details": [...] } }`.
 - Live interactive documentation at `/api/docs`; machine-readable [openapi.yaml](../03-api/openapi.yaml) (43 operations); list in [generated/endpoints.md](generated/endpoints.md).
@@ -49,7 +49,7 @@ sequenceDiagram
 
     U->>S: Enter email and password
     S->>A: POST /api/v1/auth/login
-    A->>A: Rate limit check (5 attempts per minute per email)
+    A->>D: Count attempts in login_attempts (5 per minute per email)
     alt too many attempts
         A-->>S: 429 + Retry-After
         S-->>U: Show error message
@@ -61,7 +61,7 @@ sequenceDiagram
             A-->>S: 401 INVALID_CREDENTIALS
             S-->>U: Show error message
         else correct
-            A-->>S: 200 access_token (JWT, role claim)
+            A-->>S: 200 access_token and refresh_token (JWT, role claim)
             S->>S: Keep token, send "Authorization: Bearer ..." on later calls
             S->>A: GET /api/v1/auth/me
             A-->>S: profile and role
@@ -76,13 +76,13 @@ sequenceDiagram
 | Topic | Design |
 | :--- | :--- |
 | Passwords | bcrypt with a per-password salt; never logged or returned. |
-| Tokens | JWT (HS256) signed with `SECRET_KEY`; access token valid 60 minutes, with a `role` claim. |
+| Tokens | JWT (HS256) signed with `SECRET_KEY`; access token valid 60 minutes, refresh token 7 days, each with a `role` claim. There is no refresh endpoint yet, so users sign in again after 60 minutes. |
 | Roles | `athlete` and `admin` (shown as "Coach" in the UI). Registration ignores a requested `admin` role (test `test_register_cannot_self_assign_admin`). |
 | Authorization | Each protected endpoint checks the token and the role on the server and filters data by the signed-in user. The coach can review scan logs and, through the API only, verify PRs; athletes cannot. An activity is visible to its owner, to coaches, and to others only when it is public; other people's routes lose their first and last 200 m. |
 | Login rate limit | 5 attempts per minute per email; the 6th gets `429` with `Retry-After`. Attempts are stored in the `login_attempts` table, so every API instance shares one count. **Limit:** not per IP. |
 | CORS | Only the origin in `FRONTEND_ORIGIN` (set from the public URL). |
 | Secrets | `.env` is git-ignored; the server keeps one secrets file outside the repository, copied at deploy time. |
-| Row-level security | Policies were written in migration `002`, and `deploy/supabase/harden.sql` enables RLS on every table and removes all table access from Supabase's public API roles, so the tables cannot be read through its Data API. The policies **do not filter the application's own queries**: it connects as a role that bypasses them. Protection there comes from the per-endpoint checks above. Making the policies effective needs a separate application role and setting the context on every request; this is a known gap. |
+| Row-level security | Policies were written in migrations `002` and `003`, and `deploy/supabase/harden.sql` enables RLS on every table and removes all table access from Supabase's public API roles, so the tables cannot be read through its Data API. The policies **do not filter the application's own queries**: it connects as a role that bypasses them. Protection there comes from the per-endpoint checks above. Making the policies effective needs a separate application role, and several single-item endpoints would also have to set the user context (`set_rls_context`); this is a known gap. |
 | Logging | One line per request (method, path, status, duration, client IP). No request bodies, passwords or tokens. |
 
 ## 4.5 Design of the technology integration (meal scanner)

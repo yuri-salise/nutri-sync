@@ -17,15 +17,15 @@
 ## 5.2 Project structure
 
 ```text
-backend/app/api/        routers (auth, workouts, exercises, routines, runs, nutrition, community, health)
+backend/app/api/        health, and v1 routers (auth, workouts, exercises, routines, runs, scanner, food log, activity sync, community)
 backend/app/core/       settings, security (bcrypt, JWT), logging
 backend/app/db/         models, session, SQLite dev sync
 backend/app/schemas/    Pydantic request and response models
-backend/app/services/   meal_parser (matcher), rag_service, embedding_service, activity calories, social, routes
+backend/app/services/   meal_parser (matcher), rag_service, embedding_service, vision_service, activity calories and sync, social, route
 backend/app/scripts/    seed_nutrition, seed_demo_data, convert_usda_sr_legacy, evaluate_scanner, export_docs, data/
 backend/alembic/        migrations 001 to 006
 backend/tests/          API and unit tests
-frontend/src/           pages, components, services/api.ts, utils, tests
+frontend/src/           pages, components, context, services/api.ts, types, utils, test
 e2e/                    Playwright browser tests
 deploy/                 Vercel + Supabase guide, harden.sql, Caddyfile, backup.sh, restore.sh
 docs/                   D1 to D4, diagrams, evaluation
@@ -33,7 +33,7 @@ docs/                   D1 to D4, diagrams, evaluation
 
 ## 5.3 Key algorithm: the meal matcher (`backend/app/services/meal_parser.py`)
 
-1. **Split** the text on connectors (`with`, `and`, `on`, `at`, commas, `+`, `&`, Filipino `saka`).
+1. **Split** the text on connectors (`with`, `and`, `plus`, `on`, `at`, commas, `;`, `+`, `&`, Filipino `saka`).
 2. **Read the amount and unit** of each item: numbers, number words (`a`, `half`, `dalawang`), and units (`cup`, `g`, `oz`, `slice`, `scoop`, `bowl` and others). Number words must be whole words, so "asparagus" is not read as "a" plus "sparagus".
 3. **Find candidate foods** that share at least one word with the item (stemmed, with Filipino synonyms such as `itlog` = egg, `kanin` = rice).
 4. **Score** each candidate: 0.8 × word-match score + 0.2 × embedding cosine similarity.
@@ -45,7 +45,7 @@ docs/                   D1 to D4, diagrams, evaluation
 
 All numbers come from the food tables. The embedding is a fallback-friendly helper, not the source of any value.
 
-Speed: instead of scoring all 7,894 foods, the matcher builds a word index once and scores only foods that share a word with the item; embedding similarities are computed in one batch. A food with no shared word can score at most 0.2, below every confidence cut-off, so results are identical (checked on 60 meals). In five logged production scans on Vercel, a cold instance took 2.0 to 3.1 s (it builds the index first) and a warm one 30 to 249 ms.
+Speed: instead of scoring all 7,894 foods, the matcher builds a word index once and scores only foods that share a word with the item (all foods only when none does, to suggest the nearest); embedding similarities are computed in one batch. A food with no shared word can score at most 0.2, below every confidence cut-off, so results are identical (checked on 60 meals). In five logged production scans on Vercel, a cold instance took 2.0 to 3.1 s (it builds the index first) and a warm one 30 to 249 ms.
 
 ## 5.4 Data sources and licenses
 
@@ -56,10 +56,10 @@ Speed: instead of scoring all 7,894 foods, the matcher builds a word index once 
 
 ## 5.5 Coding standards
 
-- Python: `ruff` with rules E, F, W and I (pyflakes, pycodestyle, import order), line length 100, Python 3.10. Code is typed with Pydantic models at the API boundary.
+- Python: `ruff` with rules E, F, W and I (pyflakes, pycodestyle, import order; E501, E402 and E712 are ignored), Python 3.10. Code is typed with Pydantic models at the API boundary.
 - TypeScript: ESLint 9 with the project configuration; `tsc` strict build in `npm run build`.
 - Commit messages use a conventional style (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`).
-- No secrets in the repository; every variable is listed in `.env.example`.
+- No secrets in the repository; the variables to set are listed in `.env.example`.
 
 ## 5.6 Git workflow (what was actually done)
 

@@ -1,5 +1,7 @@
 flowchart TD
-    A["User types a meal<br/>'chicken adobo with 1 cup rice and a boiled egg'"] --> B["POST /api/v1/rag-nutrition-scans"]
+    A["User types a meal<br/>'chicken adobo with 1 cup rice and a boiled egg'<br/>and may add a photo"] --> B["POST /api/v1/rag-nutrition-scans"]
+    B -.->|"photo sent"| V["Vision model (Gemini, then Groq)<br/>names foods and estimates grams;<br/>typed amounts override them"]
+    V -.-> C
     B --> C["Split into items on connectors<br/>(with, and, on, commas)"]
     C --> D["Read the amount and unit of each item<br/>(1 cup, 200g, a, half, 3 oz)"]
     D --> E["Find candidate foods that share a word<br/>(token index over FNRI + USDA rows)"]

@@ -19,11 +19,11 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| B1 | RESTful API | Met | 43 operations under `/api/v1`, listed in [generated/endpoints.md](generated/endpoints.md). |
-| B2 | Full CRUD on at least 2 resources, 4 related entities | Met | CRUD: workout sessions, workout routines, exercises, activities, nutrition logs, posts. 14 tables. |
+| B1 | RESTful API | Met | 43 operations (42 under `/api/v1`, plus `GET /api/health`), listed in [generated/endpoints.md](generated/endpoints.md). |
+| B2 | Full CRUD on at least 2 resources, 4 related entities | Met | CRUD: workout sessions, workout routines, exercises, activities, nutrition logs (posts and comments: create, read, delete). 14 tables. |
 | B3 | Hashed passwords and tokens | Met | bcrypt (`app/core/security.py`), JWT HS256, 60-minute access token. |
 | B4 | Roles enforced on the server | Met | Roles `athlete` and `admin`, checked in each endpoint; tests `test_exercises.py`, `test_community.py`, `test_workouts.py`, `test_auth.py::test_register_cannot_self_assign_admin`. |
-| B5 | Server validation, consistent errors | Met | Pydantic schemas; one JSON error shape `{"error": {"code", "message"}}` from the global handlers in `app/main.py`. |
+| B5 | Server validation, consistent errors | Met | Pydantic schemas; one JSON error shape `{"error": {"code", "message", "details"}}` from the global handlers in `app/main.py`. |
 | B6 | Pagination, filtering, sorting | Partly | `page` and `limit` on all list endpoints; search and sort on exercises (`q`, `sort`); filters on the feed and activities. Not every list supports every option. |
 | B7 | OpenAPI at /api/docs | Met | `/api/docs`, `/api/openapi.json`; [openapi.yaml](../03-api/openapi.yaml) regenerated from the app. |
 | B8 | GET /api/health | Met | Returns status, version (commit ID in production) and database state; test `test_health.py`; the deploy checks the commit ID. |
@@ -45,8 +45,8 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 | Q1 | API tests for each endpoint (success and a failure), coverage ≥ 60% | Partly | 50 backend tests, **79% line coverage** (CI fails below 60%). Some modules are lightly covered (workout sessions 46%, nutrition logs 46%), so not every endpoint has a failure-case test yet. |
 | Q2 | Frontend test for login and one main workflow | Met | Vitest `Login.test.tsx`; Playwright login and scan workflow. |
 | Q3 | Linting in CI | Met | `ruff` (backend) and ESLint (frontend) in `.github/workflows/ci-cd.yml`. |
-| Q4 | OWASP protections, CORS, login rate limit | Partly | ORM with bound parameters; React escapes output; CORS limited to `FRONTEND_ORIGIN`; per-user filtering in each endpoint; login limit 5/min per email (tested). The limit is stored in the `login_attempts` table, so every function instance shares it, and Supabase's public Data API roles have no access to any table. **Limits:** the rate limit is per email, not per IP. Row-level security policies exist in migration 002 but **do not filter the app's own queries**: it connects as a role that bypasses them (checked on the live database). Until pull request 14, `GET /run-activities/{id}` returned other users' private activities; that is fixed and tested. No formal OWASP review was done. |
-| Q5 | No secrets, `.env.example` complete | Met | `.env` is ignored by git; `.env.example` lists every variable with dummy values; GitGuardian check passes. |
+| Q4 | OWASP protections, CORS, login rate limit | Partly | ORM with bound parameters; React escapes output; CORS limited to `FRONTEND_ORIGIN`; per-user filtering in each endpoint; login limit 5/min per email (tested). The limit is stored in the `login_attempts` table, so every function instance shares it, and Supabase's public Data API roles have no access to any table. **Limits:** the rate limit is per email, not per IP. Row-level security policies exist in migrations 002 and 003 but **do not filter the app's own queries**: it connects as a role that bypasses them (checked on the live database). Until pull request 14, `GET /run-activities/{id}` returned other users' private activities; that is fixed and tested. No formal OWASP review was done. |
+| Q5 | No secrets, `.env.example` complete | Met | `.env` is ignored by git; `.env.example` lists the variables to set, with dummy values; GitGuardian check passes. |
 
 ## Deployment (DP)
 
@@ -78,7 +78,7 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 | Workout logging and PR detection | `/workout-sessions`, `/workout-routines`, `/exercises` | Workout logger | `test_workouts.py`, `test_routines.py`, `test_exercises.py`, `workoutState.test.ts` |
 | PR verification by a coach | `PATCH /workout-sets/{id}/verify` | **No screen yet** (API only) | `test_workouts.py` |
 | GPS activities | `/run-activities` | Activity recorder, Activity detail | `test_runs.py`, `runTracker.test.tsx`, `gps.test.ts`, `ActivityDetail.test.tsx`, `workflow.spec.ts` |
-| Meal scanner | `POST /rag-nutrition-scans`, `/nutrition-knowledge-items` | Meal scanner | `test_rag_nutrition.py`, `test_meal_parser.py`, `workflow.spec.ts` |
+| Meal scanner | `POST /rag-nutrition-scans`, `/nutrition-knowledge-items` | Meal scanner | `test_rag_nutrition.py`, `test_meal_parser.py`, `test_meal_photo.py`, `scanner.test.tsx`, `workflow.spec.ts` |
 | Food log | `/nutrition-logs` | Nutrition log | `test_rag_nutrition.py` |
 | Activity-synced targets | `GET /activity-synced-summary` | Dashboard | `test_rag_nutrition.py::test_activity_synced_summary` |
 | Community feed | `/community-feed/...` | Community | `test_community.py`, `dialogs.test.tsx` |

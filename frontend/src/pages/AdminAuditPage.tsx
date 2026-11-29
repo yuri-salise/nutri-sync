@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { parseApiDate } from '../utils/activity';
 import { Exercise, RagScanLog, FoodItemSummary } from '../types';
 import { useDialogs } from '../components/common/DialogProvider';
 import {
@@ -279,7 +280,7 @@ export const AdminAuditPage: React.FC = () => {
                     <div className="space-y-0.5">
                       <span className="text-xs font-bold text-ink tabular-nums">&ldquo;{log.query_input}&rdquo;</span>
                       <p className="text-[11px] tabular-nums text-muted">
-                        {new Date(log.created_at).toLocaleString()} &bull; Model: {log.model_version}
+                        {parseApiDate(log.created_at).toLocaleString()} &bull; Model: {log.model_version}
                       </p>
                     </div>
 

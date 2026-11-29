@@ -58,7 +58,7 @@ async def calculate_daily_activity_synced_summary(
 
     # 3. Dynamic Macro Adjustment Formula
     # Glycogen replenishment: ~60% of burned active calories converted to Carbohydrates (4 kcal/g)
-    # Muscle protein synthesis adjustment: +0.2g protein per kg of bodyweight if workout occurred
+    # Muscle protein synthesis adjustment: flat +20 g protein if a strength workout occurred
     additional_carbs_g = round((total_activity_burned_kcal * 0.60) / 4.0, 1)
     additional_protein_g = 20.0 if workout_burned_kcal > 0 else 0.0
     additional_fat_g = round((total_activity_burned_kcal * 0.15) / 9.0, 1)

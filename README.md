@@ -87,7 +87,7 @@ Standard fitness applications suffer from two fundamental disconnects:
   - Estimated energy expenditure and calories burned.
 - **👥 Social & Community Training Feed**
   - Publish posts, workouts, and GPS routes to a shared feed.
-  - **Kudos** and threaded **comments**.
+  - **Kudos** and **comments**.
   - A "Coach" tag on coaches, and a note when a coach gives kudos.
   - Other people's routes lose their first and last 200 m; private activities stay private.
 
@@ -157,7 +157,7 @@ flowchart TD
 | :--- | :--- |
 | **Frontend Client** | **React 18.3**, **TypeScript 5.6**, **Vite 5.4**, **Tailwind CSS 3.4** (soft-UI design tokens), **Plus Jakarta Sans** (self-hosted), **Leaflet.js 1.9**, **Lucide React**, **Vitest** |
 | **Backend API** | **Python 3.10+**, **FastAPI 0.115**, **Pydantic v2.9**, **SQLAlchemy 2.0 (Async)**, **Alembic 1.13**, **HTTPX**, **Pytest** |
-| **Database & Vector Engine** | **PostgreSQL 17** with **pgvector** (cosine distance on 384-dim embeddings), SQLite for bare-metal dev |
+| **Database** | **PostgreSQL 17** with **pgvector** (stores a 384-dim embedding per food; matching itself runs in Python), SQLite for bare-metal dev |
 | **Retrieval / NLP** | Python word matching plus a built-in 384-dim hash embedding; `sentence-transformers/all-MiniLM-L6-v2` is optional and was measured to give no accuracy gain (see D1 chapter 6) |
 | **DevOps & Ingress** | **Vercel** (frontend + FastAPI functions) with **Supabase** Postgres; or self-hosted with **Docker Compose**, **Caddy 2** (reverse proxy), **Tailscale Funnel** (public HTTPS) |
 | **Quality & Linting** | **Ruff**, **ESLint 9**, **pytest-cov** (60% minimum enforced in CI) |
@@ -277,7 +277,11 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements-dev.txt
 
-# Start FastAPI server (SQLite dev DB by default, or PostgreSQL via .env)
+# Create backend/.env first. For SQLite:
+#   SECRET_KEY=<any long random text>
+#   DATABASE_URL=sqlite+aiosqlite:///./nutrisync.db
+#   DATABASE_URL_SYNC=sqlite:///./nutrisync.db
+# (or PostgreSQL URLs). Then start the FastAPI server:
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
@@ -340,8 +344,8 @@ A full template is in [`.env.example`](.env.example). Main variables:
 | `DB_USER` | `nutrisync_user` | Database user (Docker Compose and the backup scripts) |
 | `DB_PASSWORD` | *(Required for Compose)* | Database password (Docker Compose and the backup scripts) |
 | `DB_NAME` | `nutrisync_db` | Database name (Docker Compose and the backup scripts) |
-| `DATABASE_URL` | `postgresql+asyncpg://...` | Asynchronous database connection string |
-| `DATABASE_URL_SYNC` | `postgresql://...` | Synchronous connection string (used by Alembic migrations) |
+| `DATABASE_URL` | *(Required)* | Asynchronous connection string (`postgresql+asyncpg://...` or `sqlite+aiosqlite://...`) |
+| `DATABASE_URL_SYNC` | *(Required)* | Synchronous connection string used by Alembic migrations |
 | `DB_SERVERLESS` | `false` | `true` on Vercel: no app-side pool, for Supabase's transaction pooler |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | *(empty)* | Meal photo analysis; an empty key skips that provider |
 | `EMBEDDING_MODEL_NAME` | `all-MiniLM-L6-v2` | SentenceTransformers model for 384-dim vectors |
@@ -368,9 +372,9 @@ POST   /api/v1/rag-nutrition-scans               -> RAG macro scan of a meal des
 GET    /api/v1/rag-nutrition-scans               -> RAG inference audit log (admin)
 GET    /api/v1/nutrition-logs                    -> List nutrition logs
 GET    /api/v1/activity-synced-summary           -> Macro targets adjusted by activity
-GET    /api/v1/community-feed/posts              -> Community feed (paginated)
+GET    /api/v1/community-feed                    -> Community feed (paginated)
 POST   /api/v1/community-feed/posts              -> Publish post
-POST   /api/v1/community-feed/{type}/{id}/kudos  -> Toggle kudos
+PUT    /api/v1/community-feed/{type}/{id}/kudos  -> Give kudos (DELETE takes it back)
 POST   /api/v1/community-feed/{type}/{id}/comments -> Add comment
 ```
 
@@ -415,8 +419,9 @@ python -m app.scripts.evaluate_scanner --eval-set app/scripts/data/scanner_third
 
 ```mermaid
 flowchart LR
-    A[Push / PR] --> B[Backend CI: Ruff + Pytest with pgvector service]
+    A[Push / PR] --> B[Backend CI: Ruff + Pytest on in-memory SQLite]
     A --> C[Frontend CI: ESLint + Vitest + Vite build]
+    A --> T[E2E: Docker Compose + Playwright]
     B --> D{Push to main?}
     C --> D
     D -- "Yes, and SELF_HOSTED_DEPLOY=true" --> E[Deploy via self-hosted runner]

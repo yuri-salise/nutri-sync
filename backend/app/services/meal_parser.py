@@ -3,14 +3,15 @@ Meal parsing and food matching for the Smart Meal Scanner.
 
 Pipeline for a free-text meal such as "chicken adobo with 1 cup garlic rice and 2 eggs":
 
-1. Split the description into food segments on connectors (with, and, at, commas, +).
+1. Split the description into food segments on connectors (commas, +, &, with, and, plus,
+   at, on, saka).
 2. Pull a quantity and unit off each segment ("1 cup", "200g", "2", "half").
 3. Score every food in the knowledge base against the segment with a hybrid score:
    lexical token overlap (Filipino synonyms, light stemming) plus embedding cosine.
 4. Merge a segment back into the previous one when it only adds detail to the same
    dish ("ginisang munggo with tinapa" stays one item).
-5. Convert the quantity to grams using the food's own serving description, then
-   scale the per-100 g macros.
+5. Convert the quantity to grams using the food's household portions and serving
+   description, then scale the per-100 g macros.
 
 Everything here is pure Python with no database access, so it can be unit tested and
 evaluated offline (see app/scripts/evaluate_scanner.py).
@@ -603,7 +604,8 @@ class FoodMatcher:
         # Speed-up structures. A food that shares no word with the query has a lexical
         # score of 0, so it can score at most SEMANTIC_WEIGHT (0.2), below every
         # confidence/alternative cut-off. Ranking therefore only needs the foods that share
-        # a word with the query, and all embedding similarities are computed in one batch.
+        # a word with the query (all foods only when none does, to suggest the nearest), and
+        # embedding similarities are computed in one batch.
         self._name_len = [len(f.food_name) for f in self.foods]
         self._token_index: Dict[str, List[int]] = {}
         for i, f in enumerate(self.foods):
