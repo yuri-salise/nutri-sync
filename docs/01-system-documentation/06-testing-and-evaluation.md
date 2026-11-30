@@ -66,7 +66,7 @@ On the third set, family recall fell by 1.6 points (90.3% to 88.7%) while calori
 | Built-in hash embedding (**used in production**) | 89.1% / 7.8% | 87.5% / 13.8% | 88.7% / 8.6% |
 | Real `all-MiniLM-L6-v2` (sentence-transformers 6.3, CPU torch) | 87.3% / 16.8% | 87.5% / 16.6% | 91.9% / 10.2% |
 
-The real neural model did not improve calorie accuracy, was about twice as slow (95 to 105 ms per meal), and would add a large dependency to the Docker image, so it was **not adopted**. This is a measured result on these sets only.
+The real neural model did not improve calorie accuracy, was slower (95 to 105 ms per meal), and would add a large dependency to the Docker image, so it was **not adopted**. This is a measured result on these sets only.
 
 A smaller static model, `potion-base-8M` (Model2Vec 0.10, about 30 MB), was measured on 2026-11-24 at the same weight. Family precision / calorie MAPE were 87.3% / 17.3% (tuned), 89.1% / 14.5% (held-out) and 93.5% / 10.7% (third). It found more foods on two sets, but its calorie error was higher on all three, and weights of 0.3 and 0.4 did not lower it below the hash embedding's. It was not adopted either.
 
