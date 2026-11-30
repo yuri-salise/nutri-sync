@@ -29,7 +29,7 @@
 | :--- | :--- |
 | **Live URL** | https://nutrisync-one.vercel.app |
 | **API docs** | https://nutrisync-one.vercel.app/api/docs |
-| **Team** | Yuri D. Salise: design, development, testing, deployment and documentation |
+| **Team** | Yiu (individual): Yuri D. Salise, design, development, testing, deployment and documentation |
 | **Section** | BSIT 4A, ITSD 85 (Special Topics in Software Development), Central Mindanao University |
 | **Adviser / Instructor** | Rinante M. Buntod |
 
