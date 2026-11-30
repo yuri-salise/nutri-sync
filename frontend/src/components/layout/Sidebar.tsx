@@ -92,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Bottom footer: food data sources the scanner really uses */}
         <div className="p-4 border-t border-line bg-well text-center space-y-0.5">
           <p className="text-[11px] font-semibold text-ink tracking-wide">NutriSync</p>
-          <p className="text-[10px] text-muted">Food data: DOST-FNRI and USDA · v1.0</p>
+          <p className="text-[10px] text-muted">Food data: DOST-FNRI and USDA · v1.0.1</p>
         </div>
       </aside>
     </>
