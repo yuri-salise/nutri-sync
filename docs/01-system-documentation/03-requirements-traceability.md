@@ -26,7 +26,7 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 | B5 | Server validation, consistent errors | Met | Pydantic schemas; one JSON error shape `{"error": {"code", "message", "details"}}` from the global handlers in `app/main.py`. |
 | B6 | Pagination, filtering, sorting | Partly | `page` and `limit` on all list endpoints; search and sort on exercises (`q`, `sort`); filters on the feed and activities. Not every list supports every option. |
 | B7 | OpenAPI at /api/docs | Met | `/api/docs`, `/api/openapi.json`; [openapi.yaml](../03-api/openapi.yaml) regenerated from the app. |
-| B8 | GET /api/health | Met | Returns status, version (commit ID in production) and database state; test `test_health.py`; the deploy checks the commit ID. |
+| B8 | GET /api/health | Met | Returns status, version (the commit ID on Vercel and when self-hosted) and database state; test `test_health.py`; the deploy checks the commit ID. |
 | B9 | Request and error logging | Met | Request middleware logs method, path, status, duration, client IP; no bodies, passwords or tokens. |
 
 ## Database (D)
@@ -55,7 +55,7 @@ Status date: 2026-11-29. Live address: https://nutrisync-one.vercel.app
 | DP1 | Docker containers, one `docker compose up -d` | Met | `compose.yaml`: db, api, web, proxy. This is the self-hosted path; CI starts it for the end-to-end tests. |
 | DP2 | Reverse proxy | Met | Production: Vercel routing (`vercel.json`). Self-hosted: Caddy (`deploy/Caddyfile`). Both send `/api/*` to the API and everything else to the frontend. |
 | DP3 | Public HTTPS URL during evaluation | Met | https://nutrisync-one.vercel.app (Vercel and Supabase). It does not depend on the author's PC. |
-| DP4 | CI on every PR, deploy on merge with a health check | Partly | The workflow runs lint and tests on pull requests, and Vercel deploys each push to `main`. **The automatic health check after a deploy exists only in the optional self-hosted job**, and `/api/health` on Vercel reports the default version, not the commit ID. |
+| DP4 | CI on every PR, deploy on merge with a health check | Met | The workflow runs lint and tests on pull requests, and Vercel deploys each push to `main`. The `verify-production` job then waits until `/api/health` reports the new commit ID. Vercel does not wait for the tests, so a failing push is reported after it is deployed. |
 | DP5 | Branch ruleset on main | **Not met** | No ruleset is configured; some earlier work was pushed directly to `main`. Must be enabled in GitHub settings before submission. |
 | DP6 | Data persists across redeploys | Met | Production data lives in Supabase, outside the deployment. Self-hosted: named volume `db-data`. |
 
