@@ -13,7 +13,6 @@ Every number in the paper was measured in this repository. The 20 references wer
 
 Only the author can do these:
 
-- **Fill in the yellow line under the author's name:** school, city and e-mail.
-- **Confirm the AI-use declaration** in the Acknowledgment.
+- **Use the submission copy.** The files here leave out the author's e-mail because this repository is public. The copy with the e-mail line is kept outside Git.
 - **Confirm the source of the 101 Filipino values.** Reference [4] is the FNRI online database; the repository does not record which table and page each value came from, and the paper says so.
 - **Usability results.** No SUS or ISO/IEC 25010 data was collected. The paper states this; add results only if real responses exist.

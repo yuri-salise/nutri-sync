@@ -2,11 +2,11 @@
 
 Author: Yuri D. Salise
 Affiliation: Bachelor of Science in Information Technology (BSIT 4A), ITSD 85
-Fill in: [SCHOOL NAME, CITY, PHILIPPINES | E-MAIL ADDRESS]
+School: Central Mindanao University, Maramag, Bukidnon, Philippines
 
 ## Abstract
 
-Athletes who track their diet usually search long food lists, and the lists often lack Filipino dishes or contain entries that nobody has verified. Language models can estimate nutrition from a sentence, but their numbers have no traceable source. This paper presents NutriSync-RAG, a web application that records strength workouts and GPS activities and estimates meals from free text or a photo. A retrieval-based matcher splits a meal into items, finds each food in a table of 101 Filipino dishes and 7,793 United States Department of Agriculture foods, selects the household portion that fits the stated amount, and scales the macronutrients of that row. No language model supplies a nutrient value. On three sets with 93 written meals in total, the matcher chose the right food in 87.5% to 89.1% of items. The mean calorie error per set was 7.8% to 13.8%, and 72 of the 93 meals were within 10% of the reference. A hash embedding that needs no model gave a lower calorie error than word matching alone, a neural sentence embedding, and a static embedding on all three sets. The references come from the same food tables and no meal was weighed, so these results describe parsing, matching and portion choice rather than real-world accuracy. The system is deployed on a public web address with 99 automated tests.
+Athletes who track their diet usually search long food lists, and the lists often lack Filipino dishes or contain entries that nobody has verified. Language models can estimate nutrition from a sentence, but their numbers have no traceable source. This paper presents NutriSync-RAG, a web application that records strength workouts and GPS activities and estimates meals from free text or a photo. A retrieval-based matcher splits a meal into items, finds each food in a table of 101 Filipino dishes and 7,793 United States Department of Agriculture foods, selects the household portion that fits the stated amount, and scales the macronutrients of that row. No language model supplies a nutrient value. On three sets with 93 written meals in total, the matcher chose the right food, or a close variant of it, in 87.5% to 89.1% of items. The mean calorie error per set was 7.8% to 13.8%, and 72 of the 93 meals were within 10% of the reference. A hash embedding that needs no model gave a lower calorie error than word matching alone, a neural sentence embedding, and a static embedding on all three sets. The references come from the same food tables and no meal was weighed, so these results describe parsing, matching and portion choice rather than real-world accuracy. The system is deployed on a public web address with 99 automated tests.
 
 Index Terms: diet logging, food composition table, information retrieval, Philippine cuisine, physical activity, retrieval-augmented generation, web application
 
@@ -86,7 +86,7 @@ A score of at least 0.60 is reported as high confidence and 0.40 to 0.59 as low.
 
 $$ kcal = \sum (g_i / 100) k_i $$ (3)
 
-where *g* is the number of grams and *k* the energy per 100 g of item *i*. Protein, carbohydrate and fat are computed in the same way. Table II shows the full calculation for the example above, whose total is 505 kcal, 37.5 g protein, 48.6 g carbohydrate and 16.8 g fat.
+where *g* is the number of grams and *k* the energy per 100 g of item *i*. Protein, carbohydrate and fat are computed in the same way. Table II shows the full calculation for the example above, whose total is 505 kcal, 37.4 g protein, 48.5 g carbohydrate and 16.8 g fat.
 
 | Item | Matched row | Score | Grams | kcal |
 | :--- | :--- | :---: | :---: | :---: |
@@ -217,13 +217,13 @@ The following limitations apply.
 
 ## VII. Conclusion and Future Work
 
-NutriSync-RAG estimates meals by retrieving rows from published food tables and links the result to recorded training. On 93 written meals it found the right food in 87.5% to 89.1% of items, depending on the set, with a mean calorie error of 10.2% and 72 meals within 10% of the reference. A hash embedding that requires no model performed better on calorie error than word matching alone and two learned embeddings. The system is publicly deployed and covered by 99 automated tests.
+NutriSync-RAG estimates meals by retrieving rows from published food tables and links the result to recorded training. On 93 written meals it found the right food, or a close variant of it, in 87.5% to 89.1% of items, depending on the set, with a mean calorie error of 10.2% and 72 meals within 10% of the reference. A hash embedding that requires no model performed better on calorie error than word matching alone and two learned embeddings. The system is publicly deployed and covered by 99 automated tests.
 
 Future work will weigh real meals, document the source of each Filipino value and extend the list, evaluate photo input, make row-level security effective with a separate database role, and carry out a usability study.
 
 ## Acknowledgment
 
-The author thanks Rinante M. Buntod, adviser and instructor of ITSD 85. Nutrient data come from USDA FoodData Central, which is in the public domain, and from DOST-FNRI values. Maps use OpenStreetMap data through the Leaflet library. *Declaration of AI use:* AI coding assistants (Claude by Anthropic and Gemini models through Google Antigravity) were used under the author's direction to write and refactor code and tests, run evaluations, audit documentation, search for literature and draft this text. The author is responsible for the content.
+The author thanks Rinante M. Buntod, adviser and instructor of ITSD 85. Nutrient data come from USDA FoodData Central, which is in the public domain, and from DOST-FNRI values. Maps use OpenStreetMap data through the Leaflet library. *Declaration of AI use:* AI coding assistants (Claude by Anthropic and Gemini models through Google Antigravity) were used under the author's direction to write and refactor code and tests, run the evaluations, audit documentation, search for literature, prepare the figures and draft the text of every section of this paper. The tools are not authors. The author confirms this declaration and takes full responsibility for the content.
 
 ## References
 
