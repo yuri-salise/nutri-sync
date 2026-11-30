@@ -61,9 +61,12 @@ async def seed_demo_data():
         await session.flush()
 
         # 2. Seed Standard Approved Exercise Catalog
-        exercises_data = COMMON_EXERCISES
-        created_exercises = []
-        for name, cat, muscle, met in exercises_data:
+        # Migration 003 already adds these to migrated databases; add only what is missing.
+        res = await session.execute(select(Exercise).where(Exercise.status == "approved"))
+        by_name = {ex.name: ex for ex in res.scalars()}
+        for name, cat, muscle, met in COMMON_EXERCISES:
+            if name in by_name:
+                continue
             ex = Exercise(
                 name=name,
                 category=cat,
@@ -73,7 +76,7 @@ async def seed_demo_data():
                 created_by_id=admin.id,
             )
             session.add(ex)
-            created_exercises.append(ex)
+            by_name[name] = ex
 
         # Private custom exercise by athlete (no approval needed)
         pending_ex = Exercise(
@@ -100,7 +103,6 @@ async def seed_demo_data():
         session.add(workout)
         await session.flush()
 
-        by_name = {ex.name: ex for ex in created_exercises}
         bench_ex = by_name["Barbell Bench Press"]
         ohp_ex = by_name["Overhead Barbell Press"]
 

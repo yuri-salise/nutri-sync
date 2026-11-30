@@ -42,6 +42,6 @@ Diagram sources are in [../diagrams/](../diagrams/).
 - [ ] All screenshots from the deployed version with sample data. *Screenshots match the current design but were taken on a local copy; retake on the deployed version.*
 - [ ] Test, SUS and ISO/IEC 25010 results with n, mean and interpretation. *No SUS or ISO data collected.*
 - [x] At least 12 references in D4, IEEE style, cited in order (20). *D1: listed, not yet cited in the text.*
-- [ ] Spelling, originality and AI-use declaration. *The paper has an AI-use declaration; the author must confirm it.*
+- [ ] Spelling, originality and AI-use declaration. *The paper has an AI-use declaration, confirmed by the author.*
 - [ ] Approval sheet signed by the instructor.
 - [ ] PDFs with embedded fonts and bookmarks.
