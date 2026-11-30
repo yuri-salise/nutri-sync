@@ -68,17 +68,9 @@ Food logging is slow, general databases hold few Filipino dishes, and a chatbot'
 
 The browser talks only to the REST API: **43 operations** (42 under `/api/v1`, plus `/api/health`). The API alone reaches the **14-table** PostgreSQL database and the optional vision service, so credentials stay on the server.
 
-```mermaid
-flowchart LR
-    A["Typed meal"] --> B["Split into items"]
-    B --> C["Match each item<br/>0.8 words + 0.2 embedding"]
-    C --> D{"Score"}
-    D -- "0.40 or more" --> E["Pick portion, scale the table row"]
-    D -- "below 0.40" --> F["Not found, no calories"]
-    E --> G["Log the scan"]
-    F --> G
-    G --> H["User confirms, then saves"]
-```
+<p align="center"><img src="docs/04-paper/figures/fig2-pipeline.png" width="55%" alt="Meal matching: split, read amounts, find candidates, score, pick portion, scale and add, log, confirm"></p>
+
+A score below 0.40 is reported as not found and adds no calories.
 
 Details: [system design](docs/01-system-documentation/04-system-design.md), [ERD](docs/01-system-documentation/generated/erd.md), [endpoints](docs/01-system-documentation/generated/endpoints.md).
 
@@ -170,13 +162,9 @@ cd backend && python -m app.scripts.evaluate_scanner
 
 ## Deployment
 
-```mermaid
-flowchart LR
-    PR["Pull request"] --> T["GitHub Actions<br/>lint, unit, browser tests"]
-    T --> M["Merge to main"]
-    M --> V["Vercel deploys"]
-    V --> H["/api/health must show<br/>the new commit ID"]
-```
+| 1. Test | 2. Merge | 3. Deploy | 4. Check |
+| :---: | :---: | :---: | :---: |
+| GitHub Actions on every pull request: lint, unit and browser tests | Pull request into `main` | Vercel, automatically | `/api/health` must show the new commit ID |
 
 Production runs on **Vercel** (frontend and API) and **Supabase** (database). Every push to `main` is deployed; the `verify-production` job then fails if the public site does not report that commit. Vercel does not wait for the tests. Setup: [deploy/VERCEL_SUPABASE.md](deploy/VERCEL_SUPABASE.md). Backup, restore and rollback: [operations](docs/01-system-documentation/07-deployment-and-operations.md).
 
