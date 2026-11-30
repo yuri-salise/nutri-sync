@@ -58,7 +58,7 @@ services:
       - internal-net
 
 # Public HTTPS is provided by Tailscale Funnel on the host, which forwards to
-# localhost:8080 (the proxy port). See README "CI/CD & Deployment".
+# localhost:8080 (the proxy port). See README "Deployment".
 
 volumes:
   db-data:
