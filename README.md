@@ -14,10 +14,11 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com)
 [![Coverage](https://img.shields.io/badge/Pytest_Coverage-%E2%89%A560%25-brightgreen?style=flat-square&logo=pytest&logoColor=white)](https://pytest.org)
 [![Code Style: Ruff](https://img.shields.io/badge/Code_Style-Ruff-black?style=flat-square&logo=ruff&logoColor=white)](https://github.com/astral-sh/ruff)
-[![License: Pending](https://img.shields.io/badge/License-Pending-lightgrey?style=flat-square)](#-license--acknowledgments)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](#-license--acknowledgments)
 
 **Live:** [nutrisync-one.vercel.app](https://nutrisync-one.vercel.app) &nbsp;•&nbsp;
 [📖 System Manual (D1)](docs/01-system-documentation/README.md) &nbsp;•&nbsp;
+[🧭 Project Guide](docs/PROJECT_GUIDE.md) &nbsp;•&nbsp;
 [👤 User Manual (D2)](docs/02-user-manual/README.md) &nbsp;•&nbsp;
 [🔬 Research Paper (D4)](docs/04-paper/README.md)
 
@@ -58,8 +59,8 @@ Standard fitness applications suffer from two fundamental disconnects:
 2. **LLM Nutritional Hallucination:** Relying on ungrounded generative AI models for meal logging that hallucinate macro values, especially for regional cuisines (such as Filipino dishes).
 
 **NutriSync-RAG** addresses both problems with a grounded architecture:
-- **Retrieval-Augmented Generation (RAG):** Splits a meal description into items and quantities, retrieves the closest food from the **DOST-FNRI** (Philippine Food and Nutrition Research Institute) and **USDA FoodData Central (SR Legacy)** tables with a hybrid score (word overlap plus 384-dimensional embedding similarity), and scales that food's per-100 g macros by the estimated grams. Embeddings use `all-MiniLM-L6-v2` when `sentence-transformers` is installed; otherwise a built-in deterministic hash embedding is used, which is the case in the default Docker image. Matching runs in Python over the knowledge-base rows; the stored `pgvector` column is not used for search.
-- **Dynamic Activity Synchronization:** Estimates energy expenditure from weightlifting volume (MET-based) and GPS road/trail activities (distance, time, and elevation gain), then scales daily caloric, carbohydrate, and protein targets. These are estimates; heart rate is not used.
+- **Retrieval-Augmented Generation (RAG):** Splits a meal description into items and quantities, retrieves the closest food from the **DOST-FNRI** (Philippine Food and Nutrition Research Institute) and **USDA FoodData Central (SR Legacy)** tables with a hybrid score (word overlap plus 384-dimensional embedding similarity), and scales that food's per-100 g macros by the estimated grams. Embeddings use `all-MiniLM-L6-v2` when `sentence-transformers` is installed; otherwise a built-in deterministic hash embedding is used, which is the case on Vercel and in the default Docker image. Matching runs in Python over the knowledge-base rows; the stored `pgvector` column is not used for search.
+- **Dynamic Activity Synchronization:** Estimates energy expenditure from workout duration (MET-based) and GPS activities (distance, time, and elevation gain), then adds it to the day's calorie, carbohydrate and fat targets, plus 20 g of protein on strength days. These are estimates; heart rate is not used.
 
 ---
 
@@ -68,14 +69,14 @@ Standard fitness applications suffer from two fundamental disconnects:
 ### Athlete & Member (`athlete`)
 
 - **📊 Dynamic Activity-Synced Dashboard**
-  - Macro progress rings for calories, protein, carbohydrates, and fat.
+  - A calorie progress ring, and progress bars for protein, carbohydrates, and fat.
   - Daily allowance scaling derived from logged training expenditure.
-  - Weekly volume totals.
+  - Light and dark themes that follow the device setting, with a switch in the top bar.
 - **🥑 Grounded RAG Food Macro Scanner**
-  - Natural language meal decomposition from text, or from a photo when a free Gemini or Groq key is set on the server. A vision model only names the foods and guesses grams; the macros still come from the FNRI/USDA tables. Without a key the API answers "Photo analysis is not configured on this server". No key is configured on the deployed server yet, and photo analysis has not been evaluated.
-  - Semantic vector retrieval against DOST-FNRI and USDA composition tables.
-  - Cosine similarity scores with a per-item serving breakdown.
-  - Heuristic parser fallback when similarity is low.
+  - Natural language meal decomposition from text, or from a photo when a free Gemini or Groq key is set on the server. A vision model only names the foods and guesses grams; the macros still come from the FNRI/USDA tables. Without a key the API answers "Photo analysis is not configured on this server". Keys are set on the production server, but photo analysis has not been evaluated.
+  - Hybrid retrieval (word matching plus embedding similarity) over DOST-FNRI and USDA composition tables.
+  - A match score and a per-item serving breakdown that the user can edit.
+  - Items that match poorly are reported as not found and add no calories.
 - **🏋️ Workout & Routine Logger**
   - Reusable **Workout Routines (Templates)** that pre-populate a split.
   - Exercise, set, rep, and weight logging with a **Rest Timer**.
@@ -87,14 +88,15 @@ Standard fitness applications suffer from two fundamental disconnects:
   - Estimated energy expenditure and calories burned.
 - **👥 Social & Community Training Feed**
   - Publish posts, workouts, and GPS routes to a shared feed.
-  - **Kudos** and threaded **comments**.
-  - Coach badges on coach-approved activity.
+  - **Kudos** and **comments**.
+  - A "Coach" tag on coaches, and a note when a coach gives kudos.
+  - Other people's routes lose their first and last 200 m; private activities stay private.
 
 ### Coach & Administrator (`admin`)
 
-- **🛡️ Custom Exercise Moderation**
-  - Review, approve, or reject user-submitted custom exercises.
-  - Set muscle group, category, and MET value.
+- **🛡️ Exercise Library**
+  - Add and remove the built-in exercises every athlete sees.
+  - Athletes' own exercises stay private to them and need no approval.
 - **🏆 PR Verification**
   - Available through the API (`PATCH /api/v1/workout-sets/{id}/verify`); there is no screen for it yet.
 - **🔍 RAG Traceability Log**
@@ -106,27 +108,29 @@ Standard fitness applications suffer from two fundamental disconnects:
 
 ## 🏗️ System Architecture
 
-NutriSync-RAG is a containerized, multi-service system behind a reverse proxy:
+Production runs on Vercel and Supabase:
 
 ```
                       [ User Browser (Mobile / Desktop) ]
                                       |
-                                      | HTTPS (Tailscale Funnel)
+                                      | HTTPS
                                       v
-                        [ Caddy 2 Reverse Proxy ]
+                          [ Vercel (one project) ]
                        /                         \
-         / (Frontend static)                      \ /api/* (REST API)
+         / (static frontend)                      \ /api/* (REST API)
                      v                             v
-        [ React 18 + Vite (Nginx) ]      [ FastAPI Backend (Python 3.10+) ]
-        - TypeScript, Tailwind CSS       - SQLAlchemy 2.0 (Async) + Alembic
-        - Leaflet.js                     - Pydantic v2 & JWT Auth
+        [ React 18 + Vite build ]        [ FastAPI as a Python function ]
+        - TypeScript, Tailwind CSS       - SQLAlchemy 2.0 (async)
+        - Leaflet.js                     - Pydantic v2 & JWT auth
+                                         - In-memory food matcher
                                                    |
-                                                   | SQL + vector search
+                                                   | SQL (transaction pooler)
                                                    v
-                                  [ PostgreSQL 17 + pgvector ]
-                                  - 384-dim embeddings
-                                  - Persistent Docker volume
+                              [ Supabase: PostgreSQL 17 + pgvector ]
+                              - 14 tables, 7,894 foods
 ```
+
+The same code also runs self-hosted with Docker Compose: Caddy in front of Nginx (frontend), FastAPI and PostgreSQL, published through Tailscale Funnel.
 
 ---
 
@@ -154,7 +158,7 @@ flowchart TD
 | :--- | :--- |
 | **Frontend Client** | **React 18.3**, **TypeScript 5.6**, **Vite 5.4**, **Tailwind CSS 3.4** (soft-UI design tokens), **Plus Jakarta Sans** (self-hosted), **Leaflet.js 1.9**, **Lucide React**, **Vitest** |
 | **Backend API** | **Python 3.10+**, **FastAPI 0.115**, **Pydantic v2.9**, **SQLAlchemy 2.0 (Async)**, **Alembic 1.13**, **HTTPX**, **Pytest** |
-| **Database & Vector Engine** | **PostgreSQL 17** with **pgvector** (cosine distance on 384-dim embeddings), SQLite for bare-metal dev |
+| **Database** | **PostgreSQL 17** with **pgvector** (stores a 384-dim embedding per food; matching itself runs in Python), SQLite for bare-metal dev |
 | **Retrieval / NLP** | Python word matching plus a built-in 384-dim hash embedding; `sentence-transformers/all-MiniLM-L6-v2` is optional and was measured to give no accuracy gain (see D1 chapter 6) |
 | **DevOps & Ingress** | **Vercel** (frontend + FastAPI functions) with **Supabase** Postgres; or self-hosted with **Docker Compose**, **Caddy 2** (reverse proxy), **Tailscale Funnel** (public HTTPS) |
 | **Quality & Linting** | **Ruff**, **ESLint 9**, **pytest-cov** (60% minimum enforced in CI) |
@@ -201,7 +205,9 @@ nutri-sync/
 │   ├── 01-system-documentation/      # D1 technical chapters (draft)
 │   ├── 02-user-manual/               # D2 draft with screenshots
 │   ├── 03-api/                       # D3: openapi.yaml (generated)
-│   ├── 04-paper/                     # D4 draft (paper.md)
+│   ├── 04-paper/                     # D4: IEEE paper (Word, PDF, source text)
+│   ├── 05-presentation/              # Slides and presentation script
+│   ├── PROJECT_GUIDE.md              # The whole project explained in plain language
 │   ├── diagrams/                     # Mermaid diagram sources
 │   └── evaluation/                   # Scanner results and weighed-meal procedure
 ├── e2e/                              # Playwright end-to-end tests
@@ -274,7 +280,11 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements-dev.txt
 
-# Start FastAPI server (SQLite dev DB by default, or PostgreSQL via .env)
+# Create backend/.env first. For SQLite:
+#   SECRET_KEY=<any long random text>
+#   DATABASE_URL=sqlite+aiosqlite:///./nutrisync.db
+#   DATABASE_URL_SYNC=sqlite:///./nutrisync.db
+# (or PostgreSQL URLs). Then start the FastAPI server:
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
@@ -337,8 +347,8 @@ A full template is in [`.env.example`](.env.example). Main variables:
 | `DB_USER` | `nutrisync_user` | Database user (Docker Compose and the backup scripts) |
 | `DB_PASSWORD` | *(Required for Compose)* | Database password (Docker Compose and the backup scripts) |
 | `DB_NAME` | `nutrisync_db` | Database name (Docker Compose and the backup scripts) |
-| `DATABASE_URL` | `postgresql+asyncpg://...` | Asynchronous database connection string |
-| `DATABASE_URL_SYNC` | `postgresql://...` | Synchronous connection string (used by Alembic migrations) |
+| `DATABASE_URL` | *(Required)* | Asynchronous connection string (`postgresql+asyncpg://...` or `sqlite+aiosqlite://...`) |
+| `DATABASE_URL_SYNC` | *(Required)* | Synchronous connection string used by Alembic migrations |
 | `DB_SERVERLESS` | `false` | `true` on Vercel: no app-side pool, for Supabase's transaction pooler |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | *(empty)* | Meal photo analysis; an empty key skips that provider |
 | `EMBEDDING_MODEL_NAME` | `all-MiniLM-L6-v2` | SentenceTransformers model for 384-dim vectors |
@@ -365,9 +375,9 @@ POST   /api/v1/rag-nutrition-scans               -> RAG macro scan of a meal des
 GET    /api/v1/rag-nutrition-scans               -> RAG inference audit log (admin)
 GET    /api/v1/nutrition-logs                    -> List nutrition logs
 GET    /api/v1/activity-synced-summary           -> Macro targets adjusted by activity
-GET    /api/v1/community-feed/posts              -> Community feed (paginated)
+GET    /api/v1/community-feed                    -> Community feed (paginated)
 POST   /api/v1/community-feed/posts              -> Publish post
-POST   /api/v1/community-feed/{type}/{id}/kudos  -> Toggle kudos
+PUT    /api/v1/community-feed/{type}/{id}/kudos  -> Give kudos (DELETE takes it back)
 POST   /api/v1/community-feed/{type}/{id}/comments -> Add comment
 ```
 
@@ -400,7 +410,7 @@ python -m app.scripts.evaluate_scanner --eval-set app/scripts/data/scanner_holdo
 python -m app.scripts.evaluate_scanner --eval-set app/scripts/data/scanner_third_set.csv
 ```
 
-**Backup and restore** (requirement D4): `deploy/backup.sh` and `deploy/restore.sh`; the procedure and a recorded restore test are in `docs/01-system-documentation/07-deployment-and-operations.md`.
+**Backup and restore** (requirement D4, self-hosted database): `deploy/backup.sh` and `deploy/restore.sh`; the procedure and a recorded restore test are in `docs/01-system-documentation/07-deployment-and-operations.md`.
 
 ---
 
@@ -412,11 +422,12 @@ python -m app.scripts.evaluate_scanner --eval-set app/scripts/data/scanner_third
 
 ```mermaid
 flowchart LR
-    A[Push / PR] --> B[Backend CI: Ruff + Pytest with pgvector service]
+    A[Push / PR] --> B[Backend CI: Ruff + Pytest on in-memory SQLite]
     A --> C[Frontend CI: ESLint + Vitest + Vite build]
+    A --> T[E2E: Docker Compose + Playwright]
     B --> D{Push to main?}
     C --> D
-    D -- Yes --> E[Deploy via self-hosted runner]
+    D -- "Yes, and SELF_HOSTED_DEPLOY=true" --> E[Deploy via self-hosted runner]
     E --> F[Apply Alembic migrations]
     E --> G[Seed nutrition vectors]
     E --> H[Health check for the new commit ID]
@@ -428,7 +439,7 @@ flowchart LR
   3. Set `PUBLIC_APP_URL` in the server's `.env` to the URL that `tailscale funnel status` prints.
   
   Funnel runs as a background service, so it survives reboots. The URL is stable as long as the machine keeps its Tailscale name.
-- **Deployment prerequisite:** the deploy job needs a self-hosted runner with the `[self-hosted, linux, deploy]` labels online.
+- **Deployment prerequisite:** the deploy job is off by default. It needs a self-hosted runner with the `[self-hosted, linux, deploy]` labels online and the repository variable `SELF_HOSTED_DEPLOY` set to `true`.
 
 ---
 
@@ -448,8 +459,8 @@ The RAG scanner benchmark is in [`docs/evaluation/`](docs/evaluation/):
   | Held-out (32) | 87.5% / 87.5% | 65.6% / 65.6% | 13.8% |
   | Third (33) | 88.7% / 88.7% | 74.2% / 74.2% | 8.6% |
 
-  Matching takes about 50 to 60 ms per meal in the evaluation (about 20 ms per scan on the live site once warm). Most remaining error comes from picking a wrong food or from the amount assumed when none is typed.
-- **No-embedding baseline:** scoring on words alone (`--semantic-weight 0`) gives family recall 85.5% / 89.1% / 88.7% and calorie error 10.8% / 14.9% / 8.8% on the three sets; the real `all-MiniLM-L6-v2` model gave 87.3% / 87.5% / 91.9% with worse calorie error (16.8% / 16.6% / 10.2%), so it is not used.
+  Matching takes about 55 to 70 ms per meal in the evaluation on the author's PC. On Vercel, five logged scans took 2.0 to 3.1 s on a cold instance (which builds the food index) and 30 to 249 ms on a warm one. Most remaining error comes from picking a wrong food or from the amount assumed when none is typed.
+- **No-embedding baseline:** scoring on words alone (`--semantic-weight 0`) gives family recall 85.5% / 89.1% / 88.7% and calorie error 10.8% / 14.9% / 8.8% on the three sets; the real `all-MiniLM-L6-v2` model gave 87.3% / 87.5% / 91.9% with worse calorie error (16.8% / 16.6% / 10.2%), so it is not used. A smaller static model was also tried and not adopted (D1 chapter 6).
 - There is no comparison against a baseline that does not use the food tables.
 
 Not yet done:

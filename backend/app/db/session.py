@@ -51,8 +51,9 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def set_rls_context(session: AsyncSession, user_id: int, role: str = "athlete") -> None:
     """
-    Sets PostgreSQL Row Level Security (RLS) session variables for multi-tenant data isolation.
-    Enforces that queries only access the authenticated user's records.
+    Sets the PostgreSQL session variables that the Row Level Security (RLS) policies read.
+    This does not isolate users by itself: the app connects as the table owner, which bypasses
+    RLS, so each endpoint filters by user in its own query.
     """
     try:
         bind = session.get_bind()

@@ -15,9 +15,9 @@ Meal results are **estimates made by a computer** from food tables. Check them b
 
 ## 2. Getting started
 
-**Address:** the public HTTPS address given in the project README. It works in current Chrome, Edge, Firefox and Safari, on a phone or a computer. The site is available only while the host computer is running.
+**Address:** https://nutrisync-one.vercel.app. It works in current Chrome, Edge, Firefox and Safari, on a phone or a computer.
 
-**Create an account.** On the sign-in page, tap **Create athlete account**, enter your name, email, a password of at least 8 characters (twice), your weight and daily calorie goal, then press **Complete Profile & Launch**. New accounts are always athletes, even though the form shows an "Account Role" menu.
+**Create an account.** On the sign-in page, tap **Create athlete account**, enter your name, email, a password of at least 8 characters (twice), your weight and daily calorie goal, then press **Complete Profile & Launch**. New accounts are always athletes.
 
 ![Register](images/02-register.png)
 
@@ -32,9 +32,9 @@ Meal results are **estimates made by a computer** from food tables. Check them b
 | Athlete | `athlete@nutrisync.com` | `Password123!` |
 | Coach | `admin@nutrisync.com` | `Password123!` |
 
-The **Quick Demo Login** buttons on the sign-in page (Athlete Yuri, Coach Rinante) sign you in as either one. After signing in, the "Demo: Athlete / Coach" switch in the top bar changes between them.
+The **Quick Demo Login** buttons on the sign-in page (Athlete Yuri, Coach Rinante) sign you in as either one. After signing in on a tablet or computer, the "Demo: Athlete / Coach" switch in the top bar changes between them.
 
-**On a phone.** Every page works at 360 px wide, and the main menu is at the bottom of the screen.
+**On a phone.** Pages fit a 360 px screen. The five main pages are in the bar at the bottom, Community opens from the round button, and the full menu (with the Coach Dashboard for coaches) opens from the top-left icon.
 
 **Light or dark.** The app follows your phone's light or dark setting. Tap the moon or sun icon in the top bar to switch; your choice is remembered on that device.
 
@@ -48,19 +48,21 @@ The first page after signing in shows your calorie and macro targets for today, 
 
 ![Dashboard](images/03-dashboard.png)
 
+![Dashboard in dark mode on a phone](images/13-dashboard-dark-phone.png)
+
 ### 3.2 Log a workout
 
 1. Open **Workouts**.
 2. Pick an exercise, or start from a saved routine.
 3. Add sets with weight and repetitions; the page shows what you lifted last time.
-4. Finish the workout. The heaviest set for an exercise in that workout is marked as a **personal record**.
+4. Finish the workout. A set heavier than any you have logged before for that exercise is marked as a **personal record**.
 
 ![Workouts](images/04-workouts.png)
 
 ### 3.3 Record and review activities
 
-1. Open **Record Activity**, choose Run, Walk, Ride or Hike, and press start. Allow location access when the browser asks.
-2. Pause or stop when you finish, name the activity, and choose whether to share it with the community.
+1. Open **Record Activity** and allow location access when the browser asks. Choose Run, Walk, Ride or Hike, wait until GPS is ready, and press **Start**. (**Demo mode** simulates an activity for trying the app indoors.)
+2. Press **Pause** and then **Finish**, name the activity, and choose whether to share it with the community.
 3. Your activities are listed below the recorder. **Select one to open its detail page**: route, distance, time, pace or speed, elevation gain and estimated energy.
 4. On the detail page you can delete your own activity (you are asked to confirm).
 
@@ -74,13 +76,13 @@ Energy is estimated from distance, time and body weight. Heart rate is not used.
 
 1. Open **Smart Meal Scanner**.
 2. Type what you ate in English (Filipino dish names and words like "kanin" also work), with amounts if you know them: `chicken adobo with 1 cup rice and a boiled egg`, `200g grilled chicken breast`, `2 pandesal and 1 cup oatmeal`. Press **Analyze meal**.
-3. The page lists each food it found, the amount in grams and the calories. Change the grams, or remove a food that is wrong. Foods it could not find are listed separately and add nothing.
+3. The page lists each food it found, the amount in grams and the calories. Change the grams, or remove a food that is wrong. Foods it could not find are marked "We couldn't find this food" and add nothing.
 4. Read the totals. A note reminds you that this is a machine-generated estimate.
 5. Press **Looks right — save to food log** to save it.
 
 ![Meal scanner result](images/07-meal-scanner-result.png)
 
-**Photo (when the host has enabled it).** Press **Take or upload a photo**, add an optional note, and press **Analyze meal**. A vision model names the foods and guesses the amounts; the page then shows the same editable list. When the analysis finishes, a green message at the top of the results says "Photo analyzed" and how many foods were found. Photo amounts are rough guesses, so check the grams. If the host has not set it up, you will see "Photo analysis is not configured on this server" and can type your meal instead.
+**Photo (when the server has a vision key).** Press **Take or upload a photo**, add an optional note, and press **Analyze meal**. A vision model names the foods and guesses the amounts; the page then shows the same editable list. When the analysis finishes, a green message at the top of the results says "Photo analyzed" and how many foods were found. Photo amounts are rough guesses, so check the grams. If the host has not set it up, you will see "Photo analysis is not configured on this server" and can type your meal instead.
 
 **Photo and note together.** What you type counts more than what the photo shows:
 
@@ -95,13 +97,13 @@ Tips: write amounts like `1 cup`, `200g`, `3 oz` or `2 slices`. If you give no a
 
 ### 3.5 Food log
 
-**Daily Food Log** lists the meals you saved with your totals. You can add a meal by hand (title, calories, protein, carbs, fat) and delete meals you no longer want.
+**Daily Food Log** lists the meals you saved. The totals at the top are for today only. You can add a meal by hand (title, calories, protein, carbs, fat) and delete meals you no longer want.
 
 ![Food log](images/08-nutrition-log.png)
 
 ### 3.6 Community
 
-The feed shows public workouts, activities and posts, newest first. Filter by type, give kudos, comment, or share a short post. Private items never appear here.
+The feed shows public workouts, activities and posts, newest first. Filter by type, give kudos, comment, or share a short post. Other people's private items never appear here, and their routes do not show the first and last 200 m.
 
 ![Community](images/09-community.png)
 
@@ -109,9 +111,9 @@ The feed shows public workouts, activities and posts, newest first. Filter by ty
 
 Sign in with a coach account. A **Coach Dashboard** item appears in the menu. It has these tabs:
 
-1. **Exercise library:** search and manage the built-in exercises everyone can use.
-2. **AI Scan History:** every meal estimate with its input, score, time taken and whether the fallback was used.
-3. **Food database:** search the Philippine (FNRI) and USDA foods the scanner uses.
+1. **Exercise Library:** search and manage the built-in exercises everyone can use.
+2. **AI Scan History:** the 30 most recent meal estimates with input, score, time taken and which embedding was used.
+3. **Food Database:** search the Philippine (FNRI) and USDA foods the scanner uses.
 4. **Capstone Credits:** the project's academic details and credits.
 
 Coaches can also delete any post in the Community feed for moderation.
@@ -125,7 +127,7 @@ Coaches can also delete any post in the Community feed for moderation.
 | Problem | What to do |
 | :--- | :--- |
 | "Too many login attempts" | Wait one minute and try again. |
-| The site does not open | The host computer may be off. Try again later or contact support. |
+| The site does not open | Check your connection and try again. If it still fails, contact support. |
 | A food was not found by the scanner | Try a simpler name ("rice", "fried egg"), or add it by hand in the Daily Food Log. |
 | The calories look wrong | Check the grams. The scanner assumes one serving when you give no amount. |
 | Location does not work | Allow location for the site in the browser; GPS needs HTTPS. |

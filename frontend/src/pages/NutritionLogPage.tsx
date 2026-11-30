@@ -185,8 +185,8 @@ export const NutritionLogPage: React.FC = () => {
                   )}
                 </div>
                 <p className="text-[11px] tabular-nums text-muted">
-                  {new Date(log.logged_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} &bull;{' '}
-                  {new Date(log.logged_at).toLocaleDateString()}
+                  {parseApiDate(log.logged_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} &bull;{' '}
+                  {parseApiDate(log.logged_at).toLocaleDateString()}
                 </p>
               </div>
 

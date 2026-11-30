@@ -13,7 +13,7 @@ router = APIRouter(tags=["Health"])
 @router.get(
     "/health",
     summary="Health Check",
-    description="Returns service status, git commit ID, and database connectivity.",
+    description="Returns service status, APP_VERSION, and database connectivity.",
 )
 async def health_check(db: AsyncSession = Depends(get_db)):
     db_status = "connected"

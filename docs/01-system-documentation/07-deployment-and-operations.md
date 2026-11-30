@@ -2,25 +2,39 @@
 
 ## 7.1 Infrastructure
 
+**Production (current).**
+
 | Part | What it is |
 | :--- | :--- |
-| Host | The team's own Windows PC running WSL2 (Ubuntu) and Docker Desktop. No paid cloud. |
-| Containers | Compose project `finalproject`: `db` (PostgreSQL 17 + pgvector, volume `db-data`), `api` (FastAPI), `web` (Nginx with the built React app), `proxy` (Caddy, published on port 8080). |
-| Public HTTPS | Tailscale Funnel forwards the public HTTPS address to `localhost:8080`. |
-| CI/CD runner | A GitHub Actions self-hosted runner in WSL with labels `self-hosted`, `linux`, `deploy`. |
+| Frontend and API | One Vercel project, `nutrisync`, with two services from `vercel.json`: the static React build, and FastAPI as a Python function in Singapore (`sin1`). |
+| Database | Supabase project `nutrisync`, PostgreSQL 17 with pgvector, Singapore. The API connects through the transaction pooler with `DB_SERVERLESS=true`. |
+| Public address | https://nutrisync-one.vercel.app |
+| Deploy trigger | Vercel deploys each push to `main`; other branches get preview deployments. |
 
-**Dependency to state plainly:** the system is only reachable while the PC is on and WSL, Docker Desktop, Tailscale and the runner are running. The runner must be installed as a service (`sudo ./svc.sh install && sudo ./svc.sh start` inside `~/actions-runner`) so it starts with WSL; this needs the server user's `sudo` password and has to be done on the machine.
+Preview and production deployments share one database. Setup steps are in [`deploy/VERCEL_SUPABASE.md`](../../deploy/VERCEL_SUPABASE.md).
+
+**Self-hosted (optional, used before the move to Vercel).**
+
+| Part | What it is |
+| :--- | :--- |
+| Host | A Windows PC running WSL2 (Ubuntu) and Docker Desktop. |
+| Containers | Compose project `finalproject`: `db` (PostgreSQL 17 + pgvector, volume `db-data`), `api` (FastAPI), `web` (Nginx with the built React app), `proxy` (Caddy, published on port 8080). |
+| Public HTTPS | Tailscale Funnel forwards a public HTTPS address to `localhost:8080`. |
+| CI/CD runner | A GitHub Actions self-hosted runner in WSL with labels `self-hosted`, `linux`, `deploy`. The deploy job is off unless the repository variable `SELF_HOSTED_DEPLOY` is `true`. |
+
+The self-hosted site is only reachable while that PC, WSL, Docker Desktop and Tailscale are running.
 
 ## 7.2 CI/CD pipeline
 
 ```mermaid
 flowchart LR
-    PR["Pull request or push"] --> B["backend: ruff + pytest (PostgreSQL service) + coverage >= 60%"]
+    PR["Pull request or push"] --> B["backend: ruff + pytest (in-memory SQLite) + coverage >= 60%"]
     PR --> F["frontend: ESLint + Vitest + production build"]
     PR --> E["e2e: Docker Compose stack + Playwright (not a deploy gate)"]
     B --> D
     F --> D
-    D["push to main only: deploy on the self-hosted runner"] --> D1["copy secrets file to .env"]
+    PR --> V["Vercel: preview for a branch, production for main"]
+    D["push to main and SELF_HOSTED_DEPLOY=true:<br/>deploy on the self-hosted runner"] --> D1["copy secrets file to .env"]
     D1 --> D2["docker compose up -d --build"]
     D2 --> D3["alembic upgrade head"]
     D3 --> D4["seed_nutrition --truncate"]
@@ -33,24 +47,28 @@ flowchart LR
 
 Defined in `.env.example`: `APP_NAME`, `APP_VERSION`, `API_V1_PREFIX`, `SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DATABASE_URL`, `DATABASE_URL_SYNC`, `FRONTEND_ORIGIN`, `PUBLIC_APP_URL`, `EMBEDDING_MODEL_NAME`, `LOGIN_RATE_LIMIT`, `GEMINI_API_KEY`, `GEMINI_VISION_MODEL`, `GROQ_API_KEY`, `GROQ_VISION_MODEL`. On Vercel, also `DB_SERVERLESS` (see `deploy/VERCEL_SUPABASE.md`).
 
-On the server these live in one file outside the repository (`/home/deploy/secrets/finalproject.env`, owner-only permissions). The deploy copies it to `.env` in the workspace. It is never committed.
+On Vercel, secrets are stored as sensitive environment variables. On a self-hosted server they live in one file outside the repository (`/home/deploy/secrets/finalproject.env`, owner-only permissions), which the deploy copies to `.env`. Neither is ever committed.
 
 ## 7.4 Deploy procedure
 
-Automatic: merge or push to `main`. The deploy job builds the images, starts the containers, applies migrations, reloads the food tables (`seed_nutrition --truncate`, so they never duplicate) and waits until `/api/health` reports the new commit ID.
+**Production:** merge or push to `main`; Vercel builds and deploys both services. Migrations are **not** applied automatically: run `alembic upgrade head` against the Supabase session pooler first, then run `deploy/supabase/harden.sql` again. After the deploy, check that `/api/health` reports `"database": "connected"`.
 
-Manual (if the runner is down): on the server, from the workspace folder, run `docker compose -p finalproject up -d --build`, then `docker compose -p finalproject exec -T api alembic upgrade head`.
+**Self-hosted, automatic (opt-in):** the deploy job builds the images, starts the containers, applies migrations, reloads the food tables (`seed_nutrition --truncate`, so they never duplicate) and waits until `/api/health` reports the new commit ID.
+
+**Self-hosted, manual:** on the server, from the workspace folder, run `docker compose -p finalproject up -d --build`, then `docker compose -p finalproject exec -T api alembic upgrade head`.
 
 ## 7.5 Rollback procedure
 
+**Production:** promote the last good deployment in the Vercel dashboard, or use the steps below; Vercel redeploys on the push.
+
 1. Find the last good commit (green run on `main`).
 2. Revert the bad change with `git revert <sha>` and push; the pipeline redeploys the previous behaviour. (Re-running the workflow of the old commit also works.)
-3. If the bad release added a migration that must be undone, run `docker compose -p finalproject exec -T api alembic downgrade -1` **before** deploying the older code, after taking a backup.
-4. Confirm `/api/health` shows the expected commit ID.
+3. If the bad release added a migration that must be undone, run `alembic downgrade -1` (self-hosted: `docker compose -p finalproject exec -T api alembic downgrade -1`) **before** deploying the older code, after taking a backup.
+4. Confirm `/api/health` is healthy (self-hosted: it also shows the expected commit ID).
 
 ## 7.6 Backup and restore (requirement D4)
 
-Scripts: `deploy/backup.sh` and `deploy/restore.sh`.
+Scripts: `deploy/backup.sh` and `deploy/restore.sh`. They cover the self-hosted database. **No backup of the Supabase database has been set up or tested yet.**
 
 ```bash
 # Back up (writes ~/backups/db_<date>.sql and keeps the newest 14)
@@ -83,14 +101,14 @@ Dumps contain user data. They stay on the server (`*.sql` is git-ignored) and fi
 
 ## 7.7 Monitoring
 
-`GET /api/health` returns status, version (commit ID) and database connectivity, and returns 503 when the database is down. Container logs: `docker compose -p finalproject logs --tail 100 api`. There is no external monitoring or alerting.
+`GET /api/health` returns status, version (the commit ID when self-hosted) and database connectivity, and returns 503 when the database is down. Production logs are in the Vercel and Supabase dashboards. Self-hosted container logs: `docker compose -p finalproject logs --tail 100 api`. There is no external monitoring or alerting.
 
 ## 7.8 Known issues
 
-- Availability depends on one PC (see 7.1). The runner is currently started by hand unless installed as a service.
-- Row-level security policies exist but are bypassed (see chapter 4); access control relies on the checks in each endpoint.
-- The login rate limit is in memory per process.
+- Row-level security policies do not filter the application's own queries (see chapter 4); access control relies on the checks in each endpoint.
+- The first scan on a cold Vercel instance takes 2 to 3 seconds because the instance builds the food index. The warm-up at start-up failed with a database error on one observed cold start; scans still worked.
+- Preview and production deployments share one database.
+- Migrations on Supabase are applied by hand.
 - No branch ruleset on `main` (requirement DP5).
-- Backups are not copied off the machine and are not scheduled yet.
-- Demo account passwords are public in the README; do not store real data in those accounts.
-- The `Account Role` drop-down on the registration form offers "Coach / Admin", but the server ignores it and always creates an athlete.
+- The Supabase database has no tested backup; self-hosted backups are not copied off the machine or scheduled.
+- Demo account passwords, including the coach account's, are public in the README and on the sign-in page, and the same accounts exist in production. Anyone can sign in as the coach, so no real personal data should be stored until that password is changed.

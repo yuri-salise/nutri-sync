@@ -96,7 +96,7 @@ export const DashboardPage: React.FC = () => {
         className="animate-rise grid grid-cols-2 md:grid-cols-4 gap-3"
       >
         <div className="p-4 rounded-2xl bg-card border border-line shadow-neu relative overflow-hidden group">
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span className="font-medium uppercase tracking-wider">Daily Calorie Goal</span>
             <Flame className="h-4 w-4 text-accent" />
           </div>
@@ -113,7 +113,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-line shadow-neu relative overflow-hidden group">
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span className="font-medium uppercase tracking-wider">Calories Eaten</span>
             <UtensilsCrossed className="h-4 w-4 text-info" />
           </div>
@@ -129,7 +129,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-line shadow-neu relative overflow-hidden group">
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span className="font-medium uppercase tracking-wider">Remaining</span>
             <Zap className="h-4 w-4 text-warning" />
           </div>
@@ -145,7 +145,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-line shadow-neu relative overflow-hidden group">
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span className="font-medium uppercase tracking-wider">Workouts Logged</span>
             <Activity className="h-4 w-4 text-accent" />
           </div>

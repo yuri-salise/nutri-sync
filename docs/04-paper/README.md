@@ -1,15 +1,19 @@
-# D4: IEEE Research Paper (draft)
+# D4: IEEE Research Paper
 
-The text draft is [paper.md](paper.md). It follows the required outline (abstract, index terms, I to VII, acknowledgment, references) and uses only results that were measured in this repository.
-
-## What is still needed
-
-| Item | Status |
+| File | What it is |
 | :--- | :--- |
-| IEEE conference template (6–8 pages), figures and tables numbered, PDF export | **[PEOPLE]** Move `paper.md` into the template (Overleaf or Word). |
-| Authors and affiliations | **[PEOPLE]** |
-| Related work with at least 3 compared systems | **[PEOPLE]** Placeholder only. |
-| At least 12 references in IEEE style | **Partial** (9 cited). See [../01-system-documentation/references-draft.md](../01-system-documentation/references-draft.md). |
-| SUS and ISO/IEC 25010 results (n, mean, interpretation) | **[PEOPLE]** No data collected; the evaluation section says so. |
-| Figures | Diagram sources are in [../diagrams/](../diagrams/); export them as images. |
-| AI-tool declaration | Draft in the paper; the team must confirm it. |
+| `NutriSync-RAG-IEEE.docx` | The paper in IEEE conference layout (two columns, US Letter, Times New Roman 10 pt). |
+| `NutriSync-RAG-IEEE.pdf` | The same paper as a PDF. |
+| [paper.md](paper.md) | The text the Word file was built from. |
+| `figures/` | The four figures. |
+
+Every number in the paper was measured in this repository. The 20 references were checked against Crossref, DataCite, PubMed, arXiv or the publisher's page on 2026-11-29, except [17] (the law) and [18] (a book chapter), which have no such record.
+
+## Before submitting
+
+Only the author can do these:
+
+- **Fill in the yellow line under the author's name:** school, city and e-mail.
+- **Confirm the AI-use declaration** in the Acknowledgment.
+- **Confirm the source of the 101 Filipino values.** Reference [4] is the FNRI online database; the repository does not record which table and page each value came from, and the paper says so.
+- **Usability results.** No SUS or ISO/IEC 25010 data was collected. The paper states this; add results only if real responses exist.

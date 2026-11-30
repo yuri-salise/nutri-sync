@@ -154,7 +154,9 @@ jobs:
     name: Self-Hosted Production Deployment
     runs-on: [ self-hosted, linux, deploy ]
     needs: [ backend, frontend ]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Opt-in: production is Vercel. Set the repository variable SELF_HOSTED_DEPLOY=true once a
+    # runner is online; without this every push to main waited for a runner and was cancelled.
+    if: vars.SELF_HOSTED_DEPLOY == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

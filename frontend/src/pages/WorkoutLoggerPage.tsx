@@ -17,6 +17,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { parseApiDate } from '../utils/activity';
 import { Exercise, WorkoutRoutine, WorkoutSession } from '../types';
 import { RestTimer } from '../components/workout/RestTimer';
 import { ExercisePicker } from '../components/workout/ExercisePicker';
@@ -644,7 +645,7 @@ export const WorkoutLoggerPage: React.FC = () => {
                     <div className="min-w-0">
                       <h3 className="text-base font-bold text-ink break-words">{s.split_title}</h3>
                       <p className="text-xs text-muted">
-                        {new Date(s.session_date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
+                        {parseApiDate(s.session_date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
                         {s.duration_min} min · {Math.round(s.burned_kcal)} kcal
                       </p>
                     </div>

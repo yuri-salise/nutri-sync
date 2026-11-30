@@ -273,7 +273,9 @@ class ApiService {
 
   // Activity Sync Summary
   async getActivitySyncedSummary(): Promise<ActivitySyncedSummary> {
-    return this.request<ActivitySyncedSummary>('/activity-synced-summary');
+    return this.request<ActivitySyncedSummary>(
+      `/activity-synced-summary?tz_offset_min=${new Date().getTimezoneOffset()}`
+    );
   }
 
   // Community Feed

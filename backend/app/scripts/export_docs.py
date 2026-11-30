@@ -4,10 +4,11 @@ Generate documentation that must match the code (D1 chapter 4 / appendix B, D3).
 Writes, relative to the repository root:
   docs/03-api/openapi.yaml                           OpenAPI 3 document of the running app
   docs/01-system-documentation/generated/erd.md      Mermaid ERD from the SQLAlchemy models
+  docs/diagrams/database_erd.mmd                     the same ERD as a Mermaid source file
   docs/01-system-documentation/generated/data-dictionary.md
   docs/01-system-documentation/generated/endpoints.md
 
-Usage (from backend/, with SECRET_KEY and DATABASE_URL set as for the tests):
+Usage (from backend/, with SECRET_KEY, DATABASE_URL and DATABASE_URL_SYNC set):
     python -m app.scripts.export_docs
 """
 

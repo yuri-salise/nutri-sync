@@ -6,7 +6,7 @@ sequenceDiagram
 
     U->>S: Enter email and password
     S->>A: POST /api/v1/auth/login
-    A->>A: Rate limit check (5 attempts per minute per email)
+    A->>D: Count attempts in login_attempts (5 per minute per email)
     alt too many attempts
         A-->>S: 429 + Retry-After
         S-->>U: Show error message
@@ -18,7 +18,7 @@ sequenceDiagram
             A-->>S: 401 INVALID_CREDENTIALS
             S-->>U: Show error message
         else correct
-            A-->>S: 200 access_token (JWT, role claim)
+            A-->>S: 200 access_token and refresh_token (JWT, role claim)
             S->>S: Keep token, send "Authorization: Bearer ..." on later calls
             S->>A: GET /api/v1/auth/me
             A-->>S: profile and role

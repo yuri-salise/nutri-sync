@@ -72,7 +72,7 @@ class Exercise(Base):
     met_value = Column(Float, default=6.0, nullable=False)  # Metabolic Equivalent of Task
     status = Column(
         String(50), default="approved", nullable=False
-    )  # "pending", "approved", "rejected"
+    )  # "approved" (shared library) or "private" (its creator only)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import TokenPayload, require_roles
@@ -14,6 +14,9 @@ router = APIRouter(tags=["Activity Synchronization"])
     summary="Compute dynamic calorie and macronutrient targets synchronized with daily physical activity",
 )
 async def get_activity_synced_summary(
+    tz_offset_min: int = Query(
+        0, ge=-840, le=840, description="Browser Date.getTimezoneOffset(): UTC minus local, in minutes"
+    ),
     token_payload: TokenPayload = Depends(require_roles(["athlete", "admin"])),
     db: AsyncSession = Depends(get_db),
 ):
@@ -27,5 +30,5 @@ async def get_activity_synced_summary(
             },
         )
 
-    summary = await calculate_daily_activity_synced_summary(db, user)
+    summary = await calculate_daily_activity_synced_summary(db, user, tz_offset_min)
     return summary

@@ -130,7 +130,7 @@ async def test_routine_validation_and_ownership(
 
 
 @pytest.mark.asyncio
-async def test_only_heaviest_set_in_a_workout_is_a_pr(
+async def test_only_sets_that_beat_every_earlier_set_are_prs(
     client: AsyncClient, seed_test_users, athlete_token
 ):
     headers = {"Authorization": f"Bearer {athlete_token}"}
