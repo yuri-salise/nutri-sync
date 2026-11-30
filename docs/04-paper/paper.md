@@ -18,6 +18,8 @@ Two further problems motivate this work. First, Filipino dishes such as *sinigan
 
 Large language models offer an appealing shortcut: the user writes a sentence and receives numbers. Those numbers, however, carry no provenance. Retrieval-augmented generation addresses this in general by conditioning a model on retrieved documents [5], [6]. For nutrition, the argument can be taken one step further. The answer is a table lookup followed by arithmetic, so the generation step can be removed entirely.
 
+The objective was to build and evaluate a web application that estimates a typed meal from published food tables and adjusts daily targets to recorded training. Specifically, the work aimed to (1) trace every nutrient value to a table row, (2) link strength and GPS activity to the targets of the day, (3) deploy the system with automated tests, and (4) measure how close the estimates are to the tables. The users are athletes, who log training and meals, and coaches, who manage the exercise library and review scans.
+
 This paper makes four contributions:
 
 - a meal matcher over Philippine and United States food tables in which every number traces to a table row;
@@ -58,7 +60,7 @@ Sentence embeddings place texts with similar meaning close together [13]. Static
 
 ### A. Architecture
 
-Fig. 1 shows the system. The browser runs a React single-page application and communicates only with a REST API of 43 operations written in FastAPI. The API reads and writes a PostgreSQL 17 database with 14 tables. The browser holds no database credentials and no model keys. A photo, when one is sent, is forwarded by the API to an external vision model; text scans use no external service.
+Fig. 1 shows the system. The browser runs a React single-page application and communicates only with a REST API of 43 operations written in FastAPI. The API reads and writes a PostgreSQL 17 database with 14 tables. The browser holds no database credentials and no model keys. Resources are plural nouns under /api/v1, lists are paginated, errors share one JSON shape, and the OpenAPI description is served at /api/docs. A photo, when one is sent, is forwarded by the API to an external vision model; text scans use no external service.
 
 ![Fig. 1. System architecture. Solid lines are used by every request; the dashed line is used only when a photo is sent.](figures/fig1-architecture.png)
 
@@ -112,23 +114,25 @@ A day is counted from midnight to midnight in the time zone of the user, which t
 
 ### F. Data Model
 
-The 14 tables form five groups: accounts and sign-in attempts; workouts, sets, exercises and reusable routines; GPS activities; foods, meal logs and scan records; and community posts, comments and kudos. A meal log keeps a reference to the scan that produced it, so any saved meal can be traced to its input and to the rows that were retrieved. All schema changes are versioned in six migrations.
+Fig. 3 shows the relationships. The 14 tables form five groups: accounts and sign-in attempts; workouts, sets, exercises and reusable routines; GPS activities; foods, meal logs and scan records; and community posts, comments and kudos. A meal log keeps a reference to the scan that produced it, so any saved meal can be traced to its input and to the rows that were retrieved. All schema changes are versioned in six migrations.
+
+![Fig. 3. The 14 tables and their foreign keys. A crow's foot marks the many side.](figures/fig3-erd.png)
 
 ### G. Security and Privacy
 
 Passwords are hashed with bcrypt, and sessions use signed JSON Web Tokens [16]. The two roles, athlete and coach, are checked on the server in each endpoint. Sign-in is limited to five attempts per minute per e-mail address, counted in the database so that all server instances share the limit. In line with the Data Privacy Act of 2012 [17], an activity can be kept private, and other users never receive the first and last 200 m of a shared route.
 
-## IV. Implementation
+## IV. Implementation and Deployment
 
-The frontend uses React 18, TypeScript, Vite and Tailwind CSS. It is designed for phones first, with light and dark themes (Fig. 3). The backend uses Python with asynchronous SQLAlchemy and Alembic migrations.
+The frontend uses React 18, TypeScript, Vite and Tailwind CSS. It is designed for phones first, with light and dark themes (Fig. 4). The backend uses Python with asynchronous SQLAlchemy and Alembic migrations.
 
-![Fig. 3. Application screens on a phone: (a) meal scan result, (b) dashboard with the activity-adjusted target, (c) GPS recording in the dark theme.](figures/fig3-screens.png)
+![Fig. 4. Application screens on a phone: (a) meal scan result, (b) dashboard with the activity-adjusted target, (c) GPS recording in the dark theme.](figures/fig4-screens.png)
 
 The matcher loads all foods into memory once per server instance and builds an index from words to foods. Only foods that share a word with the query are scored, and embedding similarities are computed in one matrix operation. A food with no shared word can reach a score of at most 0.2, which is below every threshold, so the shortcut does not change the result; this was confirmed on 60 meals. It reduced matching time from about 1.2 s to between 50 and 80 ms per meal on the development machine.
 
 The deployed embedding is a deterministic 384-dimension hash projection of the words and character pairs in the text. It needs no model file, which keeps the server small.
 
-The application is hosted on Vercel, with the frontend as static files and the API as a Python function, and the database on Supabase. Continuous integration runs linters, 51 backend tests (79% line coverage), 32 frontend component tests and 16 browser tests on each pull request. The browser tests run against a complete container stack and include a check that seven pages fit a 360-pixel screen.
+The application is hosted on Vercel, with the frontend as static files and the API as a Python function, and the database on Supabase. The same system also starts with one Docker Compose command behind a Caddy proxy. Continuous integration runs linters, 51 backend tests (79% line coverage), 32 frontend component tests and 16 browser tests on each pull request. The browser tests run against a complete container stack and include a check that seven pages fit a 360-pixel screen. Each merge to the main branch is deployed automatically, and a workflow then waits until the public health endpoint reports the new commit.
 
 ## V. Evaluation
 
@@ -159,7 +163,7 @@ The 14 meals with an error above 20% were examined individually. In 3 of them, t
 
 ### C. Choice of Embedding
 
-Table IV and Fig. 4 compare four choices at the deployed weight of 0.2. For word matching the weight is zero.
+Table IV and Fig. 5 compare four choices at the deployed weight of 0.2. For word matching the weight is zero.
 
 | Variant | Family, tuned / held-out / third | MAPE, tuned / held-out / third |
 | :--- | :---: | :---: |
@@ -170,7 +174,7 @@ Table IV and Fig. 4 compare four choices at the deployed weight of 0.2. For word
 
 *TABLE IV. Effect of the Embedding. Family Values Are Recall, Except for Model2Vec, Where Precision Was Recorded*
 
-![Fig. 4. Calorie error (MAPE) by embedding choice on the three sets. Lower is better.](figures/fig4-mape.png)
+![Fig. 5. Calorie error (MAPE) by embedding choice on the three sets. Lower is better.](figures/fig5-mape.png)
 
 Both learned embeddings found more foods on the third set, and the static one also on the held-out set. Their calorie error was nevertheless higher than that of the hash embedding on all three sets. A likely explanation is that a semantically close variant, such as a fried instead of a boiled food, can have a very different energy density, and that the bonuses and thresholds were tuned with the hash embedding. The neural model was also slower, at 95 to 105 ms per meal. Raising the weight of the static embedding to 0.3 and 0.4 did not bring its error below that of the hash embedding. Because the sets are small, with one item equal to roughly 1.5 to 2 percentage points, differences of a few points should not be over-interpreted.
 
@@ -223,7 +227,7 @@ Future work will weigh real meals, document the source of each Filipino value an
 
 ## Acknowledgment
 
-The author thanks Rinante M. Buntod, adviser and instructor of ITSD 85. Nutrient data come from USDA FoodData Central, which is in the public domain, and from DOST-FNRI values. Maps use OpenStreetMap data through the Leaflet library. *Declaration of AI use:* AI coding assistants (Claude by Anthropic and Gemini models through Google Antigravity) were used under the author's direction to write and refactor code and tests, run the evaluations, audit documentation, search for literature, prepare the figures and draft the text of every section of this paper. The tools are not authors. The author confirms this declaration and takes full responsibility for the content.
+The author thanks Rinante M. Buntod, adviser and instructor of ITSD 85. Nutrient data come from USDA FoodData Central, which is in the public domain, and from DOST-FNRI values. Maps use OpenStreetMap data through the Leaflet library. *Declaration of AI use:* AI coding assistants (Claude by Anthropic and Gemini models through Google Antigravity) were used under the author's direction to write and refactor code and tests, run the evaluations, audit documentation, search for literature, prepare the figures and draft the text of every section of this paper. The output was checked with the automated tests, by re-running the evaluations, and by comparing statements with the source code and with the records of the cited works. The tools are not authors. The author confirms this declaration and takes full responsibility for the content.
 
 ## References
 

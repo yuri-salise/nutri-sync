@@ -2,8 +2,9 @@
 
 | File | What it is |
 | :--- | :--- |
-| `NutriSync-Presentation.pptx` | 15 slides in the app's own colors, with real screens of the app. Slide 4 holds the demo video; click it to play. The script of each slide is also in its speaker notes. |
-| `NutriSync-Presentation-Script.docx` | Printable script, about 11 minutes. Page 1 lists the one line to remember per slide; the rest gives what is on the slide, what to say and the answer to a likely question. |
+| `NutriSync-Presentation.pptx` | 17 slides for the 15-minute defense plan, and 3 backup slides (18 to 20). Slide 18 holds the demo video, in case the live demonstration fails. The script of each slide is also in its speaker notes. |
+| `NutriSync-Presentation-Script.docx` | Printable script, 15 minutes: introduction 2, architecture 2, live demo 5, technology 3, DevOps 2, evaluation 1. Page 1 lists the one line to remember per slide; the rest gives what is on the slide, what to say and the answer to a likely question. |
+| `NutriSync-Slides.pdf` | The slides as a PDF. |
 | `NutriSync-Demo-720p.mp4` | 30-second demonstration, landscape 1280x720, with a voiceover and music. |
 
 The slides use Segoe UI, which ships with Windows. The app and the video use Plus Jakarta Sans.

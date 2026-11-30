@@ -64,7 +64,7 @@ On Vercel, secrets are stored as sensitive environment variables. On a self-host
 1. Find the last good commit (green run on `main`).
 2. Revert the bad change with `git revert <sha>` and push; the pipeline redeploys the previous behaviour. (Re-running the workflow of the old commit also works.)
 3. If the bad release added a migration that must be undone, run `alembic downgrade -1` (self-hosted: `docker compose -p finalproject exec -T api alembic downgrade -1`) **before** deploying the older code, after taking a backup.
-4. Confirm `/api/health` is healthy (self-hosted: it also shows the expected commit ID).
+4. Confirm `/api/health` is healthy and shows the expected commit ID.
 
 ## 7.6 Backup and restore (requirement D4)
 
@@ -101,7 +101,7 @@ Dumps contain user data. They stay on the server (`*.sql` is git-ignored) and fi
 
 ## 7.7 Monitoring
 
-`GET /api/health` returns status, version (the commit ID when self-hosted) and database connectivity, and returns 503 when the database is down. Production logs are in the Vercel and Supabase dashboards. Self-hosted container logs: `docker compose -p finalproject logs --tail 100 api`. There is no external monitoring or alerting.
+`GET /api/health` returns status, version (the commit ID) and database connectivity, and returns 503 when the database is down. Production logs are in the Vercel and Supabase dashboards. Self-hosted container logs: `docker compose -p finalproject logs --tail 100 api`. There is no external monitoring or alerting.
 
 ## 7.8 Known issues
 

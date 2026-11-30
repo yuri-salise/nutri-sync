@@ -46,3 +46,5 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+# Vercel provides the deployed commit; self-hosted deploys set APP_VERSION to it.
+settings.APP_VERSION = os.getenv("VERCEL_GIT_COMMIT_SHA") or settings.APP_VERSION

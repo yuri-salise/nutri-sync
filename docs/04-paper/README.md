@@ -5,7 +5,7 @@
 | `NutriSync-RAG-IEEE.docx` | The paper in IEEE conference layout (two columns, US Letter, Times New Roman 10 pt). |
 | `NutriSync-RAG-IEEE.pdf` | The same paper as a PDF (US Letter). |
 | [paper.md](paper.md) | The text the Word file was built from. |
-| `figures/` | The four figures. |
+| `figures/` | The five figures. |
 
 The evaluation results and system counts come from this repository; the five scan times were logged on the deployed system, and numbers from other studies are cited. The 20 references were checked against Crossref, DataCite, PubMed, arXiv or the publisher's page on 2026-11-29, except [17] (the law) and [18] (a book chapter), which have no such record.
 

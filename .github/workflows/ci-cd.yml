@@ -92,6 +92,22 @@ jobs:
         working-directory: ./frontend
         run: npm run build
 
+  verify-production:
+    # Vercel deploys every push to main; this fails if the public site does not show that commit.
+    name: Production health check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the new commit ID
+        run: |
+          for i in $(seq 1 40); do
+            curl -fsS --max-time 20 https://nutrisync-one.vercel.app/api/health | grep -q "$GITHUB_SHA" && exit 0
+            sleep 10
+          done
+          curl -sS https://nutrisync-one.vercel.app/api/health
+          exit 1
+
   e2e:
     # Browser tests against the real stack. Not part of `deploy.needs`, so a flaky
     # browser run never blocks a release; check it before tagging.
