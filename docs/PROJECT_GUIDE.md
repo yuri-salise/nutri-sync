@@ -217,7 +217,7 @@ Database changes are applied by hand with `alembic upgrade head`; see [`deploy/V
 A language model can give a different number each time and cannot show its source. Here every number traces to a table row.
 
 **Why not use the neural model?**
-It was measured. Calorie error was higher on all three sets, and it was about twice as slow.
+It was measured. Calorie error was higher on all three sets, and it was slower.
 
 **Why do you have pgvector if you do not search with it?**
 The column stores an embedding per food, but matching runs in Python because word matching does most of the work. It is a possible next step.

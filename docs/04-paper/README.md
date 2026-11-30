@@ -3,7 +3,7 @@
 | File | What it is |
 | :--- | :--- |
 | `NutriSync-RAG-IEEE.docx` | The paper in IEEE conference layout (two columns, US Letter, Times New Roman 10 pt). |
-| `NutriSync-RAG-IEEE.pdf` | The same paper as a PDF. |
+| `NutriSync-RAG-IEEE.pdf` | The same paper as a PDF (US Letter). |
 | [paper.md](paper.md) | The text the Word file was built from. |
 | `figures/` | The four figures. |
 

@@ -33,19 +33,19 @@ MyFitnessPal and Cronometer are search-based trackers. Evenepoel *et al.* compar
 
 ### B. Language Models for Nutrition
 
-NutriBench provides 11,857 meal descriptions and was used to test twelve language models on carbohydrate estimation, with and without retrieval; the models gave estimates comparable with those of nutritionists and were much faster [7]. A comparison of nine general-purpose models with the Chinese food composition table found excellent agreement for energy, fat and carbohydrate overall, but individual foods sometimes had substantial errors, and the authors recommend verification against validated food-composition resources [8]. The present work follows that recommendation by taking every value from a food table.
+NutriBench provides 11,857 meal descriptions and was used to test twelve language models on carbohydrate estimation, with and without retrieval; the models gave estimates comparable with those of nutritionists and were much faster [7]. A comparison of nine general-purpose models with the Chinese food composition table found excellent agreement for energy, fat and carbohydrate overall, but individual foods sometimes had substantial errors, and the authors recommend verification against validated food-composition resources for clinical and other high-stakes use [8]. The present work takes the same direction by taking every value from a food table.
 
 ### C. Images and Retrieval
 
-Food-101 [9] and Nutrition5k [10] supported image-based recognition and nutrition estimation. Multimodal language models have since been examined for dietary assessment [11]. DietAI24 combines such a model with retrieval from an authoritative United States database and reports a 63% reduction in mean absolute error on mixed dishes compared with existing methods [12]. It is the closest system to ours: both ground their numbers in a food database. DietAI24 starts from photographs and evaluates against measured data, whereas our matcher starts from text, covers Filipino dishes, and needs no language model for text input.
+Food-101 [9] and Nutrition5k [10] supported image-based recognition and nutrition estimation. Multimodal language models have since been examined for dietary assessment [11]. DietAI24 combines such a model with retrieval from an authoritative United States database and reports a 63% reduction in mean absolute error (MAE) for food weight and four nutrients on mixed dishes compared with existing methods [12]. It is the closest system to ours: both ground their numbers in a food database. DietAI24 starts from photographs and was tested on the ASA24 and Nutrition5k data, whereas our matcher starts from text, covers Filipino dishes, and needs no language model for text input.
 
 Table I compares these systems.
 
 | System | Input | Source of nutrient values | Reported evaluation |
 | :--- | :--- | :--- | :--- |
-| MyFitnessPal [1], [2] | Search | Database with non-verified user entries | Energy r = 0.96 vs. Belgian table [2]; poor validity for energy and macronutrients in athletes [1] |
+| MyFitnessPal [1], [2] | Search | Database with non-verified user entries | Energy r = 0.96 vs. Belgian table [2]; poor validity for energy, carbohydrate and protein in athletes [1] |
 | Cronometer [1] | Search | Application food database | Good validity for most nutrients in athletes [1] |
-| DietAI24 [12] | Photo | FNDDS through retrieval | 63% lower error than existing methods on mixed dishes |
+| DietAI24 [12] | Photo | FNDDS through retrieval | 63% lower MAE for food weight and four nutrients on mixed dishes |
 | NutriSync-RAG | Text, optional photo | FNRI values and USDA SR Legacy rows | 10.2% mean calorie error on 93 written meals; no weighed meals |
 
 *TABLE I. Comparison of Nutrition Tracking Systems*
@@ -104,7 +104,7 @@ A photo is reduced to 1024 pixels in the browser. The server asks a vision model
 
 ### E. Activity-Adjusted Targets
 
-Energy expenditure is estimated from body weight, duration, distance and elevation gain. Strength training and hiking use a metabolic equivalent (MET) of 6.0, and cycling uses 6.8 to 12.0 according to speed, following the style of the Compendium of Physical Activities [15]. Running uses 1.036 kcal and walking 0.53 kcal per kilogram per kilometre. The estimated energy is added to the calorie target of the day; 60% of it is assigned to carbohydrate and 15% to fat, and 20 g of protein is added on strength days. Heart rate is not used.
+Energy expenditure is estimated from body weight, duration, distance and elevation gain. Strength training and hiking use a metabolic equivalent (MET) of 6.0, and cycling uses 6.8 to 12.0 according to speed, following the style of the Compendium of Physical Activities [15]. Running uses 1.036 kcal (15% more on trails) and walking 0.53 kcal per kilogram per kilometre. The estimated energy is added to the calorie target of the day; 60% of it is assigned to carbohydrate and 15% to fat, and 20 g of protein is added on strength days. Heart rate is not used.
 
 GPS points with an accuracy worse than 35 m, steps shorter than 3 m, and jumps faster than 12 m/s are discarded before distances are summed with the haversine formula.
 
@@ -124,7 +124,7 @@ The frontend uses React 18, TypeScript, Vite and Tailwind CSS. It is designed fo
 
 ![Fig. 3. Application screens on a phone: (a) meal scan result, (b) dashboard with the activity-adjusted target, (c) GPS recording in the dark theme.](figures/fig3-screens.png)
 
-The matcher loads all foods into memory once per server instance and builds an index from words to foods. Only foods that share a word with the query are scored, and embedding similarities are computed in one matrix operation. A food with no shared word can reach a score of at most 0.2, which is below every threshold, so the shortcut does not change the result; this was confirmed on 60 meals. It reduced matching time from about 1.2 s to about 50 ms per meal.
+The matcher loads all foods into memory once per server instance and builds an index from words to foods. Only foods that share a word with the query are scored, and embedding similarities are computed in one matrix operation. A food with no shared word can reach a score of at most 0.2, which is below every threshold, so the shortcut does not change the result; this was confirmed on 60 meals. It reduced matching time from about 1.2 s to between 50 and 80 ms per meal on the development machine.
 
 The deployed embedding is a deterministic 384-dimension hash projection of the words and character pairs in the text. It needs no model file, which keeps the server small.
 
@@ -172,7 +172,7 @@ Table IV and Fig. 4 compare four choices at the deployed weight of 0.2. For word
 
 ![Fig. 4. Calorie error (MAPE) by embedding choice on the three sets. Lower is better.](figures/fig4-mape.png)
 
-Both learned embeddings found more foods on the third set, and the static one also on the held-out set. Their calorie error was nevertheless higher than that of the hash embedding on all three sets. A likely explanation is that a semantically close variant, such as a fried instead of a boiled food, can have a very different energy density, and that the bonuses and thresholds were tuned with the hash embedding. The neural model was also about twice as slow, at 95 to 105 ms per meal. Raising the weight of the static embedding to 0.3 and 0.4 did not bring its error below that of the hash embedding. Because the sets are small, with one item equal to roughly 1.5 to 2 percentage points, differences of a few points should not be over-interpreted.
+Both learned embeddings found more foods on the third set, and the static one also on the held-out set. Their calorie error was nevertheless higher than that of the hash embedding on all three sets. A likely explanation is that a semantically close variant, such as a fried instead of a boiled food, can have a very different energy density, and that the bonuses and thresholds were tuned with the hash embedding. The neural model was also slower, at 95 to 105 ms per meal. Raising the weight of the static embedding to 0.3 and 0.4 did not bring its error below that of the hash embedding. Because the sets are small, with one item equal to roughly 1.5 to 2 percentage points, differences of a few points should not be over-interpreted.
 
 ### D. Sensitivity to the Embedding Weight
 
@@ -191,11 +191,11 @@ Table V varies the weight of the hash embedding. Weights from 0.1 to 0.3 give si
 
 ### E. Response Time
 
-Five scans were logged on the deployed system. Two on a cold server instance took 2.0 s and 3.1 s, because the instance first loads the foods and builds the index. Three on a warm instance took 30, 241 and 249 ms. This sample is too small for a performance claim, and no load test was run.
+Five scans were logged on the deployed system on November 24, 2026. Two on a cold server instance took 2.0 s and 3.1 s, because the instance first loads the foods and builds the index. Three on a warm instance took 30, 241 and 249 ms. This sample is too small for a performance claim, and no load test was run.
 
 ### F. Usability
 
-No usability study was conducted. The System Usability Scale [18], for which a mean of 68 has been confirmed as a suitable benchmark for digital health applications [19], and the product quality model of ISO/IEC 25010 [20] are planned for a later study with consenting participants. No usability score is claimed here.
+No usability study was conducted. The System Usability Scale [18], for which a mean of 68 is a suitable benchmark for digital health applications other than physical activity applications, which average 83 [19], and the product quality model of ISO/IEC 25010 [20] are planned for a later study with consenting participants. No usability score is claimed here.
 
 ## VI. Discussion and Limitations
 

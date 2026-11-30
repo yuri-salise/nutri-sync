@@ -206,7 +206,7 @@ nutri-sync/
 │   ├── 02-user-manual/               # D2 draft with screenshots
 │   ├── 03-api/                       # D3: openapi.yaml (generated)
 │   ├── 04-paper/                     # D4: IEEE paper (Word, PDF, source text)
-│   ├── 05-presentation/              # Slides and presentation script
+│   ├── 05-presentation/              # Slides, script and demo video
 │   ├── PROJECT_GUIDE.md              # The whole project explained in plain language
 │   ├── diagrams/                     # Mermaid diagram sources
 │   └── evaluation/                   # Scanner results and weighed-meal procedure
