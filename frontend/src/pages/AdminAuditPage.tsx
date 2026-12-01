@@ -384,7 +384,7 @@ export const AdminAuditPage: React.FC = () => {
               <div className="p-4 rounded-2xl bg-well border border-line space-y-1">
                 <span className="text-[10px] text-muted tabular-nums uppercase">Course & Section</span>
                 <p className="text-sm font-bold text-ink">ITSD 85</p>
-                <p className="text-[11px] text-accent tabular-nums">BSIT 4A</p>
+                <p className="text-[11px] text-accent tabular-nums">BSIT 4C</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-well border border-line space-y-1">
