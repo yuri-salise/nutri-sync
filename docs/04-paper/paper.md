@@ -1,7 +1,7 @@
 # NutriSync-RAG: Table-Grounded Meal Nutrition Estimation for Filipino and American Foods with Activity-Adjusted Targets
 
 Author: Yuri D. Salise
-Affiliation: Bachelor of Science in Information Technology (BSIT 4A), ITSD 85
+Affiliation: Bachelor of Science in Information Technology (BSIT 4C), ITSD 85
 School: Central Mindanao University, Maramag, Bukidnon, Philippines
 
 ## Abstract
